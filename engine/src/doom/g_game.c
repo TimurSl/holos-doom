@@ -541,13 +541,14 @@ void G_DoLoadLevel(void)
 
     // The "Sky never changes in Doom II" bug was fixed in
     // the id Anthology version of doom2.exe for Final Doom.
-    if ((gamemode == commercial) && (gameversion == exe_final2 || gameversion == exe_chex)) {
+    // ХОЛОС: небо по главам — 1–4 и секрет: SKY1, 5–8: SKY2, 9–12: SKY3.
+    if (gamemode == commercial) {
         const char *skytexturename;
 
-        if (gamemap < 12) {
+        if (gamemap <= 4 || gamemap == 13) {
             skytexturename = "SKY1";
         }
-        else if (gamemap < 21) {
+        else if (gamemap <= 8) {
             skytexturename = "SKY2";
         }
         else {
@@ -1160,7 +1161,8 @@ void G_ExitLevel(void)
 void G_SecretExitLevel(void)
 {
     // IF NO WOLF3D LEVELS, NO SECRET EXIT!
-    if ((gamemode == commercial) && (W_CheckNumForName("map31") < 0))
+    // ХОЛОС: секретный уровень — MAP13
+    if ((gamemode == commercial) && (W_CheckNumForName("map13") < 0))
         secretexit = false;
     else
         secretexit = true;
@@ -1220,23 +1222,13 @@ void G_DoCompleted(void)
 
     // wminfo.next is 0 biased, unlike gamemap
     if (gamemode == commercial) {
-        if (secretexit) switch (gamemap) {
-            case 15:
-                wminfo.next = 30;
-                break;
-            case 31:
-                wminfo.next = 31;
-                break;
-            }
+        // ХОЛОС: MAP06 —(секрет)→ MAP13 «Пенс» → MAP07
+        if (secretexit && gamemap == 6)
+            wminfo.next = 12;
+        else if (gamemap == 13)
+            wminfo.next = 6;
         else
-            switch (gamemap) {
-            case 31:
-            case 32:
-                wminfo.next = 15;
-                break;
-            default:
-                wminfo.next = gamemap;
-            }
+            wminfo.next = gamemap;
     }
     else {
         if (secretexit)
@@ -1327,14 +1319,15 @@ void G_WorldDone(void)
     if (secretexit) players[consoleplayer].didsecret = true;
 
     if (gamemode == commercial) {
+        // ХОЛОС: тексты глав после MAP04 и MAP08, перед секретным
+        // уровнем и после него, финал после MAP12
         switch (gamemap) {
-        case 15:
-        case 31:
-            if (!secretexit) break;
         case 6:
-        case 11:
-        case 20:
-        case 30:
+            if (!secretexit) break;
+        case 4:
+        case 8:
+        case 12:
+        case 13:
             F_StartFinale();
             break;
         }
@@ -1522,6 +1515,14 @@ void G_DoNewGame(void)
     consoleplayer = 0;
     G_InitNew(d_skill, d_episode, d_map);
     gameaction = ga_nothing;
+
+    // ХОЛОС: перед первым уровнем — пролог (текст C3TEXT). После него
+    // G_DoWorldDone загрузит MAP01 (gamemap = wminfo.next + 1).
+    if (gamemode == commercial && d_map == 1) {
+        wminfo.next = 0;
+        gamemap = 0;
+        F_StartFinale();
+    }
 }
 
 void G_InitNew(skill_t skill, int episode, int map)

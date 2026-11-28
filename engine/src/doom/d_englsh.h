@@ -33,108 +33,102 @@
 //
 //	M_Menu.C
 //
-#define PRESSKEY 	"press a key."
-#define PRESSYN 	"press y or n."
-#define QUITMSG	"are you sure you want to\nquit this great game?"
-#define LOADNET 	"you can't do load while in a net game!\n\n"PRESSKEY
-#define QLOADNET	"you can't quickload during a netgame!\n\n"PRESSKEY
-#define QSAVESPOT	"you haven't picked a quicksave slot yet!\n\n"PRESSKEY
-#define SAVEDEAD 	"you can't save if you aren't playing!\n\n"PRESSKEY
-#define QSPROMPT 	"quicksave over your game named\n\n'%s'?\n\n"PRESSYN
-#define QLPROMPT	"do you want to quickload the game named\n\n'%s'?\n\n"PRESSYN
+#define PRESSKEY	"нажмите клавишу."
+#define PRESSYN	"нажмите Y или N."
+#define QUITMSG	"точно выйти из этой\nвеликолепной игры?"
+#define LOADNET	"нельзя загружаться в сетевой игре!\n\n"PRESSKEY
+#define QLOADNET	"в сетевой игре нет быстрой загрузки!\n\n"PRESSKEY
+#define QSAVESPOT	"сначала выберите слот\nдля быстрого сохранения!\n\n"PRESSKEY
+#define SAVEDEAD	"сохраняться можно только в игре!\n\n"PRESSKEY
+#define QSPROMPT	"перезаписать сохранение\n\n'%s'?\n\n"PRESSYN
+#define QLPROMPT	"загрузить сохранение\n\n'%s'?\n\n"PRESSYN
 
-#define NEWGAME	\
-"you can't start a new game\n"\
-"while in a network game.\n\n"PRESSKEY
+#define NEWGAME	"нельзя начать новую игру\nво время сетевой.\n\n"PRESSKEY
 
-#define NIGHTMARE	\
-"are you sure? this skill level\n"\
-"isn't even remotely fair.\n\n"PRESSYN
+#define NIGHTMARE	"точно? на этой сложности\nсистемд не прощает ошибок.\n\n"PRESSYN
 
-#define SWSTRING	\
-"this is the shareware version of doom.\n\n"\
-"you need to order the entire trilogy.\n\n"PRESSKEY
+#define SWSTRING	"это демо-версия.\n\nполная версия лежит в репозитории.\n\n"PRESSKEY
 
-#define MSGOFF	"Messages OFF"
-#define MSGON		"Messages ON"
-#define NETEND	"you can't end a netgame!\n\n"PRESSKEY
-#define ENDGAME	"are you sure you want to end the game?\n\n"PRESSYN
+#define MSGOFF	"Сообщения ВЫКЛ"
+#define MSGON	"Сообщения ВКЛ"
+#define NETEND	"нельзя завершить сетевую игру!\n\n"PRESSKEY
+#define ENDGAME	"точно завершить игру?\n\n"PRESSYN
 
-#define DOSY		"(press y to quit to dos.)"
+#define DOSY	"(нажмите Y, чтобы выйти.)"
 
-#define DETAILHI	"High detail"
-#define DETAILLO	"Low detail"
-#define GAMMALVL0	"Gamma correction OFF"
-#define GAMMALVL1	"Gamma correction level 1"
-#define GAMMALVL2	"Gamma correction level 2"
-#define GAMMALVL3	"Gamma correction level 3"
-#define GAMMALVL4	"Gamma correction level 4"
-#define EMPTYSTRING	"empty slot"
+#define DETAILHI	"Высокая детализация"
+#define DETAILLO	"Низкая детализация"
+#define GAMMALVL0	"Гамма-коррекция ВЫКЛ"
+#define GAMMALVL1	"Гамма-коррекция: 1"
+#define GAMMALVL2	"Гамма-коррекция: 2"
+#define GAMMALVL3	"Гамма-коррекция: 3"
+#define GAMMALVL4	"Гамма-коррекция: 4"
+#define EMPTYSTRING	"пустой слот"
 
 //
 //	P_inter.C
 //
-#define GOTARMOR	"Picked up the armor."
-#define GOTMEGA	"Picked up the MegaArmor!"
-#define GOTHTHBONUS	"Picked up a health bonus."
-#define GOTARMBONUS	"Picked up an armor bonus."
-#define GOTSTIM	"Picked up a stimpack."
-#define GOTMEDINEED	"Picked up a medikit that you REALLY need!"
-#define GOTMEDIKIT	"Picked up a medikit."
-#define GOTSUPER	"Supercharge!"
+#define GOTARMOR	"Подобран бронежилет."
+#define GOTMEGA	"Мегаброня! Почти root."
+#define GOTHTHBONUS	"Бонус здоровья."
+#define GOTARMBONUS	"Бонус брони."
+#define GOTSTIM	"Подобран стимулятор."
+#define GOTMEDINEED	"Аптечка, которая ОЧЕНЬ нужна!"
+#define GOTMEDIKIT	"Подобрана аптечка."
+#define GOTSUPER	"Суперзаряд!"
 
-#define GOTBLUECARD	"Picked up a blue keycard."
-#define GOTYELWCARD	"Picked up a yellow keycard."
-#define GOTREDCARD	"Picked up a red keycard."
-#define GOTBLUESKUL	"Picked up a blue skull key."
-#define GOTYELWSKUL	"Picked up a yellow skull key."
-#define GOTREDSKULL	"Picked up a red skull key."
+#define GOTBLUECARD	"Подобран синий SSH-ключ."
+#define GOTYELWCARD	"Подобран жёлтый SSH-ключ."
+#define GOTREDCARD	"Подобран красный SSH-ключ."
+#define GOTBLUESKUL	"Подобран синий GPG-ключ."
+#define GOTYELWSKUL	"Подобран жёлтый GPG-ключ."
+#define GOTREDSKULL	"Подобран красный GPG-ключ."
 
-#define GOTINVUL	"Invulnerability!"
-#define GOTBERSERK	"Berserk!"
-#define GOTINVIS	"Partial Invisibility"
-#define GOTSUIT	"Radiation Shielding Suit"
-#define GOTMAP	"Computer Area Map"
-#define GOTVISOR	"Light Amplification Visor"
-#define GOTMSPHERE	"MegaSphere!"
+#define GOTINVUL	"Неуязвимость! chattr +i"
+#define GOTBERSERK	"Берсерк!"
+#define GOTINVIS	"Частичная невидимость"
+#define GOTSUIT	"Защитный костюм"
+#define GOTMAP	"Карта уровня: tree /"
+#define GOTVISOR	"Прибор ночного видения"
+#define GOTMSPHERE	"Мегасфера!"
 
-#define GOTCLIP	"Picked up a clip."
-#define GOTCLIPBOX	"Picked up a box of bullets."
-#define GOTROCKET	"Picked up a rocket."
-#define GOTROCKBOX	"Picked up a box of rockets."
-#define GOTCELL	"Picked up an energy cell."
-#define GOTCELLBOX	"Picked up an energy cell pack."
-#define GOTSHELLS	"Picked up 4 shotgun shells."
-#define GOTSHELLBOX	"Picked up a box of shotgun shells."
-#define GOTBACKPACK	"Picked up a backpack full of ammo!"
+#define GOTCLIP	"Горсть снежков дынекса."
+#define GOTCLIPBOX	"Сугроб снежков дынекса!"
+#define GOTROCKET	"Подобрана ракета."
+#define GOTROCKBOX	"Подобран ящик ракет."
+#define GOTCELL	"Подобрана батарея."
+#define GOTCELLBOX	"Подобран блок батарей."
+#define GOTSHELLS	"Подобраны 4 патрона для дробовика."
+#define GOTSHELLBOX	"Подобран ящик патронов к дробовику."
+#define GOTBACKPACK	"Рюкзак, полный патронов!"
 
-#define GOTBFG9000	"You got the BFG9000!  Oh, yes."
-#define GOTCHAINGUN	"You got the chaingun!"
-#define GOTCHAINSAW	"A chainsaw!  Find some meat!"
-#define GOTLAUNCHER	"You got the rocket launcher!"
-#define GOTPLASMA	"You got the plasma gun!"
-#define GOTSHOTGUN	"You got the shotgun!"
-#define GOTSHOTGUN2	"You got the super shotgun!"
+#define GOTBFG9000	"BFG9000! Наконец-то sudo."
+#define GOTCHAINGUN	"Пулемёт!"
+#define GOTCHAINSAW	"Бензопила! Пора резать мясо!"
+#define GOTLAUNCHER	"Ракетомёт!"
+#define GOTPLASMA	"Снегомёт дынекса! Метель!"
+#define GOTSHOTGUN	"Дробовик!"
+#define GOTSHOTGUN2	"Двустволка!"
 
 //
 // P_Doors.C
 //
-#define PD_BLUEO	"You need a blue key to activate this object"
-#define PD_REDO	"You need a red key to activate this object"
-#define PD_YELLOWO	"You need a yellow key to activate this object"
-#define PD_BLUEK	"You need a blue key to open this door"
-#define PD_REDK	"You need a red key to open this door"
-#define PD_YELLOWK	"You need a yellow key to open this door"
+#define PD_BLUEO	"Нужен синий ключ, чтобы это включить"
+#define PD_REDO	"Нужен красный ключ, чтобы это включить"
+#define PD_YELLOWO	"Нужен жёлтый ключ, чтобы это включить"
+#define PD_BLUEK	"Permission denied: нужен синий ключ"
+#define PD_REDK	"Permission denied: нужен красный ключ"
+#define PD_YELLOWK	"Permission denied: нужен жёлтый ключ"
 
 //
 //	G_game.C
 //
-#define GGSAVED	"game saved."
+#define GGSAVED	"игра сохранена."
 
 //
 //	HU_stuff.C
 //
-#define HUSTR_MSGU	"[Message unsent]"
+#define HUSTR_MSGU	"[Сообщение не отправлено]"
 
 #define HUSTR_E1M1	"E1M1: Hangar"
 #define HUSTR_E1M2	"E1M2: Nuclear Plant"
@@ -176,20 +170,20 @@
 #define HUSTR_E4M8	"E4M8: Unto The Cruel"
 #define HUSTR_E4M9	"E4M9: Fear"
 
-#define HUSTR_1	"level 1: entryway"
-#define HUSTR_2	"level 2: underhalls"
-#define HUSTR_3	"level 3: the gantlet"
-#define HUSTR_4	"level 4: the focus"
-#define HUSTR_5	"level 5: the waste tunnels"
-#define HUSTR_6	"level 6: the crusher"
-#define HUSTR_7	"level 7: dead simple"
-#define HUSTR_8	"level 8: tricks and traps"
-#define HUSTR_9	"level 9: the pit"
-#define HUSTR_10	"level 10: refueling base"
-#define HUSTR_11	"level 11: 'o' of destruction!"
+#define HUSTR_1	"уровень 1: загрузчик"
+#define HUSTR_2	"уровень 2: топикосвалка"
+#define HUSTR_3	"уровень 3: некрокальный склад"
+#define HUSTR_4	"уровень 4: линуксоидальня"
+#define HUSTR_5	"уровень 5: сервер на x230"
+#define HUSTR_6	"уровень 6: культ крутых клопов"
+#define HUSTR_7	"уровень 7: война с ббб"
+#define HUSTR_8	"уровень 8: глобальный бан"
+#define HUSTR_9	"уровень 9: рсл против всех"
+#define HUSTR_10	"уровень 10: ньюкал"
+#define HUSTR_11	"уровень 11: PID 1"
 
-#define HUSTR_12	"level 12: the factory"
-#define HUSTR_13	"level 13: downtown"
+#define HUSTR_12	"уровень 12: трон толстяка"
+#define HUSTR_13	"уровень 13: резиденция дурова"
 #define HUSTR_14	"level 14: the inmost dens"
 #define HUSTR_15	"level 15: industrial zone"
 #define HUSTR_16	"level 16: suburbs"
@@ -301,7 +295,7 @@
 #define HUSTR_TALKTOSELF4	"You start to rave"
 #define HUSTR_TALKTOSELF5	"You've lost it..."
 
-#define HUSTR_MESSAGESENT	"[Message Sent]"
+#define HUSTR_MESSAGESENT	"[Сообщение отправлено]"
 
 // The following should NOT be changed unless it seems
 // just AWFULLY necessary
@@ -320,35 +314,35 @@
 //	AM_map.C
 //
 
-#define AMSTR_FOLLOWON	"Follow Mode ON"
-#define AMSTR_FOLLOWOFF	"Follow Mode OFF"
+#define AMSTR_FOLLOWON	"Следование ВКЛ"
+#define AMSTR_FOLLOWOFF	"Следование ВЫКЛ"
 
-#define AMSTR_GRIDON	"Grid ON"
-#define AMSTR_GRIDOFF	"Grid OFF"
+#define AMSTR_GRIDON	"Сетка ВКЛ"
+#define AMSTR_GRIDOFF	"Сетка ВЫКЛ"
 
-#define AMSTR_MARKEDSPOT	"Marked Spot"
-#define AMSTR_MARKSCLEARED	"All Marks Cleared"
+#define AMSTR_MARKEDSPOT	"Отметка"
+#define AMSTR_MARKSCLEARED	"Отметки стёрты"
 
 //
 //	ST_stuff.C
 //
 
-#define STSTR_MUS		"Music Change"
-#define STSTR_NOMUS		"IMPOSSIBLE SELECTION"
-#define STSTR_DQDON		"Degreelessness Mode On"
-#define STSTR_DQDOFF	"Degreelessness Mode Off"
+#define STSTR_MUS	"Смена музыки"
+#define STSTR_NOMUS	"НЕВОЗМОЖНЫЙ ВЫБОР"
+#define STSTR_DQDON	"Режим бога ВКЛ"
+#define STSTR_DQDOFF	"Режим бога ВЫКЛ"
 
-#define STSTR_KFAADDED	"Very Happy Ammo Added"
-#define STSTR_FAADDED	"Ammo (no keys) Added"
+#define STSTR_KFAADDED	"Всё оружие и ключи"
+#define STSTR_FAADDED	"Всё оружие (без ключей)"
 
-#define STSTR_NCON		"No Clipping Mode ON"
-#define STSTR_NCOFF		"No Clipping Mode OFF"
+#define STSTR_NCON	"Сквозь стены ВКЛ"
+#define STSTR_NCOFF	"Сквозь стены ВЫКЛ"
 
-#define STSTR_BEHOLD	"inVuln, Str, Inviso, Rad, Allmap, or Lite-amp"
-#define STSTR_BEHOLDX	"Power-up Toggled"
+#define STSTR_BEHOLD	"V-неуяз S-сила I-невид R-кост A-карта L-свет"
+#define STSTR_BEHOLDX	"Бонус переключён"
 
-#define STSTR_CHOPPERS	"... doesn't suck - GM"
-#define STSTR_CLEV		"Changing Level..."
+#define STSTR_CHOPPERS	"... не отстой - GM"
+#define STSTR_CLEV	"Смена уровня..."
 
 //
 //	F_Finale.C
@@ -432,93 +426,97 @@
 
 // after level 6, put this:
 
-#define C1TEXT \
-"YOU HAVE ENTERED DEEPLY INTO THE INFESTED\n" \
-"STARPORT. BUT SOMETHING IS WRONG. THE\n" \
-"MONSTERS HAVE BROUGHT THEIR OWN REALITY\n" \
-"WITH THEM, AND THE STARPORT'S TECHNOLOGY\n" \
-"IS BEING SUBVERTED BY THEIR PRESENCE.\n" \
-"\n"\
-"AHEAD, YOU SEE AN OUTPOST OF HELL, A\n" \
-"FORTIFIED ZONE. IF YOU CAN GET PAST IT,\n" \
-"YOU CAN PENETRATE INTO THE HAUNTED HEART\n" \
-"OF THE STARBASE AND FIND THE CONTROLLING\n" \
-"SWITCH WHICH HOLDS EARTH'S POPULATION\n" \
-"HOSTAGE."
+#define C1TEXT	\
+"Загрузчик, топики, склад, резервный\n" \
+"чат. Холос прошёл их насквозь, и\n" \
+"снежки дынекса ещё не кончились.\n" \
+"\n" \
+"Жители Линуксляндии оправдываются:\n" \
+"«Это не мы снесли ролик, это БББ\n" \
+"так удалилось». Не верь им.\n" \
+"\n" \
+"Где-то в чате шепчутся, что у\n" \
+"кого-то осталась резервная копия.\n" \
+"Дальше - Великий развал."
 
 // After level 11, put this:
 
-#define C2TEXT \
-"YOU HAVE WON! YOUR VICTORY HAS ENABLED\n" \
-"HUMANKIND TO EVACUATE EARTH AND ESCAPE\n"\
-"THE NIGHTMARE.  NOW YOU ARE THE ONLY\n"\
-"HUMAN LEFT ON THE FACE OF THE PLANET.\n"\
-"CANNIBAL MUTATIONS, CARNIVOROUS ALIENS,\n"\
-"AND EVIL SPIRITS ARE YOUR ONLY NEIGHBORS.\n"\
-"YOU SIT BACK AND WAIT FOR DEATH, CONTENT\n"\
-"THAT YOU HAVE SAVED YOUR SPECIES.\n"\
-"\n"\
-"BUT THEN, EARTH CONTROL BEAMS DOWN A\n"\
-"MESSAGE FROM SPACE: \"SENSORS HAVE LOCATED\n"\
-"THE SOURCE OF THE ALIEN INVASION. IF YOU\n"\
-"GO THERE, YOU MAY BE ABLE TO BLOCK THEIR\n"\
-"ENTRY.  THE ALIEN BASE IS IN THE HEART OF\n"\
-"YOUR OWN HOME CITY, NOT FAR FROM THE\n"\
-"STARPORT.\" SLOWLY AND PAINFULLY YOU GET\n"\
-"UP AND RETURN TO THE FRAY."
+#define C2TEXT	\
+"Глобальный бан пал. Последний\n" \
+"защитник перед смертью выдал:\n" \
+"«Удалить ролик приказал ДиаблоФат.\n" \
+"Потому что он Diablo».\n" \
+"\n" \
+"Его трон стоит за PID 1, а там\n" \
+"сидит СИСТЕМД и никого не пускает.\n" \
+"\n" \
+"Холос перезаряжает самопал.\n" \
+"Два фембойчика ждут отмщения."
 
 
 // After level 20, put this:
 
-#define C3TEXT \
-"YOU ARE AT THE CORRUPT HEART OF THE CITY,\n"\
-"SURROUNDED BY THE CORPSES OF YOUR ENEMIES.\n"\
-"YOU SEE NO WAY TO DESTROY THE CREATURES'\n"\
-"ENTRYWAY ON THIS SIDE, SO YOU CLENCH YOUR\n"\
-"TEETH AND PLUNGE THROUGH IT.\n"\
-"\n"\
-"THERE MUST BE A WAY TO CLOSE IT ON THE\n"\
-"OTHER SIDE. WHAT DO YOU CARE IF YOU'VE\n"\
-"GOT TO GO THROUGH HELL TO GET TO IT?"
+#define C3TEXT	\
+"Лучший ролик во всей Линуксляндии:\n" \
+"два анархо-коммунистических\n" \
+"фембойчика играют в туза.\n" \
+"\n" \
+"Его снесли. Вместе с БББ. Жители\n" \
+"Линуксляндии даже не извинились.\n" \
+"\n" \
+"Холос обиделся так, что свалился\n" \
+"со своей сферы, как Лунтик.\n" \
+"\n" \
+"Он собрал самопал, который стреляет\n" \
+"снежками дынекса, и пошёл мстить."
 
 
 // After level 29, put this:
 
-#define C4TEXT \
-"THE HORRENDOUS VISAGE OF THE BIGGEST\n"\
-"DEMON YOU'VE EVER SEEN CRUMBLES BEFORE\n"\
-"YOU, AFTER YOU PUMP YOUR ROCKETS INTO\n"\
-"HIS EXPOSED BRAIN. THE MONSTER SHRIVELS\n"\
-"UP AND DIES, ITS THRASHING LIMBS\n"\
-"DEVASTATING UNTOLD MILES OF HELL'S\n"\
-"SURFACE.\n"\
-"\n"\
-"YOU'VE DONE IT. THE INVASION IS OVER.\n"\
-"EARTH IS SAVED. HELL IS A WRECK. YOU\n"\
-"WONDER WHERE BAD FOLKS WILL GO WHEN THEY\n"\
-"DIE, NOW. WIPING THE SWEAT FROM YOUR\n"\
-"FOREHEAD YOU BEGIN THE LONG TREK BACK\n"\
-"HOME. REBUILDING EARTH OUGHT TO BE A\n"\
-"LOT MORE FUN THAN RUINING IT WAS.\n"
+#define C4TEXT	\
+"ДиаблоФат повержен. Diablo больше\n" \
+"не удалит ни одного ролика.\n" \
+"\n" \
+"Линуксляндия притихла. Жители\n" \
+"прячутся по топикам и делают вид,\n" \
+"что никогда не нажимали «удалить».\n" \
+"\n" \
+"Холос забирается обратно на свою\n" \
+"сферу. Внизу дымится чат.\n" \
+"\n" \
+"Где-то ещё лежит резервная копия\n" \
+"того самого ролика. Холос знает,\n" \
+"где искать."
 
 
 
 // Before level 31, put this:
 
-#define C5TEXT \
-"CONGRATULATIONS, YOU'VE FOUND THE SECRET\n"\
-"LEVEL! LOOKS LIKE IT'S BEEN BUILT BY\n"\
-"HUMANS, RATHER THAN DEMONS. YOU WONDER\n"\
-"WHO THE INMATES OF THIS CORNER OF HELL\n"\
-"WILL BE."
+#define C5TEXT	\
+"В подвале культа - люк. Он ведёт\n" \
+"прямо в резиденцию Паши Дурова.\n" \
+"\n" \
+"Говорят, в его кабинете лежит\n" \
+"жёсткий диск с резервной копией\n" \
+"того самого ролика.\n" \
+"\n" \
+"Охрана уже бежит. Начальник\n" \
+"охраны - Момер."
 
 
 // Before level 32, put this:
 
-#define C6TEXT \
-"CONGRATULATIONS, YOU'VE FOUND THE\n"\
-"SUPER SECRET LEVEL!  YOU'D BETTER\n"\
-"BLAZE THROUGH THIS ONE!\n"
+#define C6TEXT	\
+"Жёсткий диск найден. Холос\n" \
+"подключает его к самопалу.\n" \
+"\n" \
+"На экране всё те же два\n" \
+"анархо-коммунистических\n" \
+"фембойчика. Они играют в туза.\n" \
+"Ролик жив.\n" \
+"\n" \
+"Копия сохранена на сферу. Но месть\n" \
+"не окончена: впереди война с БББ."
 
 
 // after map 06	
@@ -671,23 +669,23 @@
 //
 // Character cast strings F_FINALE.C
 //
-#define CC_ZOMBIE	"ZOMBIEMAN"
-#define CC_SHOTGUN	"SHOTGUN GUY"
-#define CC_HEAVY	"HEAVY WEAPON DUDE"
-#define CC_IMP	"IMP"
-#define CC_DEMON	"DEMON"
-#define CC_LOST	"LOST SOUL"
-#define CC_CACO	"CACODEMON"
-#define CC_HELL	"HELL KNIGHT"
-#define CC_BARON	"BARON OF HELL"
-#define CC_ARACH	"ARACHNOTRON"
-#define CC_PAIN	"PAIN ELEMENTAL"
-#define CC_REVEN	"REVENANT"
-#define CC_MANCU	"MANCUBUS"
-#define CC_ARCH	"ARCH-VILE"
-#define CC_SPIDER	"THE SPIDER MASTERMIND"
-#define CC_CYBER	"THE CYBERDEMON"
-#define CC_HERO	"OUR HERO"
+#define CC_ZOMBIE	"Пингвин"
+#define CC_SHOTGUN	"Красная Шляпа"
+#define CC_HEAVY	"Виндоус-тян"
+#define CC_IMP	"Ростик"
+#define CC_DEMON	"Бёрбо"
+#define CC_LOST	"Хелег"
+#define CC_CACO	"Арчевод"
+#define CC_HELL	"Ладни"
+#define CC_BARON	"Махито"
+#define CC_ARACH	"Мево"
+#define CC_PAIN	"Кокоа"
+#define CC_REVEN	"Никита Ярош"
+#define CC_MANCU	"Киви"
+#define CC_ARCH	"Фемме"
+#define CC_SPIDER	"СИСТЕМД"
+#define CC_CYBER	"ДиаблоФат"
+#define CC_HERO	"Холос"
 
 
 #endif

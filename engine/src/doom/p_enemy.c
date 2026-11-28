@@ -1677,11 +1677,11 @@ void A_BossDeath (mobj_t* mo)
 		
     if ( gamemode == commercial)
     {
-	if (gamemap != 7)
-	    return;
-		
-	if ((mo->type != MT_FATSO)
-	    && (mo->type != MT_BABY))
+	// ХОЛОС: MAP11 — смерть СИСТЕМДа (паук) опускает пол с тегом 666,
+	// MAP12 — смерть ДиаблоФата (кибердемон, финальный босс) завершает игру.
+	if (!(gamemap == 7 && (mo->type == MT_FATSO || mo->type == MT_BABY))
+	    && !(gamemap == 11 && mo->type == MT_SPIDER)
+	    && !(gamemap == 12 && mo->type == MT_CYBORG))
 	    return;
     }
     else
@@ -1720,6 +1720,19 @@ void A_BossDeath (mobj_t* mo)
     // victory!
     if ( gamemode == commercial)
     {
+	if (gamemap == 11)
+	{
+	    junk.tag = 666;
+	    EV_DoFloor(&junk,lowerFloorToLowest);
+	    return;
+	}
+
+	if (gamemap == 12)
+	{
+	    G_ExitLevel();
+	    return;
+	}
+
 	if (gamemap == 7)
 	{
 	    if (mo->type == MT_FATSO)
