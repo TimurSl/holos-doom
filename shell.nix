@@ -2,7 +2,7 @@
 { pkgs ? import <nixpkgs> {} }:
 pkgs.mkShell {
   packages = [
-    (pkgs.python3.withPackages (ps: [ ps.pillow ps.numpy ]))
+    (pkgs.python3.withPackages (ps: [ ps.pillow ps.numpy ps.opencv4 ]))
     pkgs.zdbsp
     pkgs.emscripten
     pkgs.freedoom
