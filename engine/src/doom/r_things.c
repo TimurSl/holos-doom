@@ -443,6 +443,10 @@ R_DrawVisSprite
 //
 void R_ProjectSprite (mobj_t* thing)
 {
+    // ХОЛОС: положение вещи между тиками
+    extern fixed_t holos_frac;
+    fixed_t ix = thing->x, iy = thing->y, iz = thing->z;
+
     fixed_t		tr_x;
     fixed_t		tr_y;
     
@@ -472,8 +476,14 @@ void R_ProjectSprite (mobj_t* thing)
     fixed_t		iscale;
     
     // transform the origin point
-    tr_x = thing->x - viewx;
-    tr_y = thing->y - viewy;
+    if (holos_frac < FRACUNIT && thing->interp)
+    {
+	ix = thing->oldx + FixedMul(thing->x - thing->oldx, holos_frac);
+	iy = thing->oldy + FixedMul(thing->y - thing->oldy, holos_frac);
+	iz = thing->oldz + FixedMul(thing->z - thing->oldz, holos_frac);
+    }
+    tr_x = ix - viewx;
+    tr_y = iy - viewy;
 	
     gxt = FixedMul(tr_x,viewcos); 
     gyt = -FixedMul(tr_y,viewsin);
@@ -511,7 +521,7 @@ void R_ProjectSprite (mobj_t* thing)
     if (sprframe->rotate)
     {
 	// choose a different rotation based on player view
-	ang = R_PointToAngle (thing->x, thing->y);
+	ang = R_PointToAngle (ix, iy);
 	rot = (ang-thing->angle+(unsigned)(ANG45/2)*9)>>29;
 	lump = sprframe->lump[rot];
 	flip = (boolean)sprframe->flip[rot];
@@ -542,10 +552,10 @@ void R_ProjectSprite (mobj_t* thing)
     vis = R_NewVisSprite ();
     vis->mobjflags = thing->flags;
     vis->scale = xscale<<detailshift;
-    vis->gx = thing->x;
-    vis->gy = thing->y;
-    vis->gz = thing->z;
-    vis->gzt = thing->z + spritetopoffset[lump];
+    vis->gx = ix;
+    vis->gy = iy;
+    vis->gz = iz;
+    vis->gzt = iz + spritetopoffset[lump];
     vis->texturemid = vis->gzt - viewz;
     vis->x1 = x1 < 0 ? 0 : x1;
     vis->x2 = x2 >= viewwidth ? viewwidth-1 : x2;	

@@ -38,7 +38,7 @@
   .btn.lit { border-color: #f33; }
   .top { top: 2vh; height: 9vmin; min-width: 13vmin; border-radius: 2vmin; padding: 0 2vmin; }
   #b-menu { left: 3vw; } #b-enter { left: calc(5vw + 15vmin); }
-  #b-yes { right: 3vw; } #b-map { right: calc(5vw + 15vmin); } #b-run { right: calc(7vw + 30vmin); }
+  #b-yes { right: 3vw; } #b-map { right: calc(5vw + 15vmin); }
   #b-fire { right: 4vw; bottom: 20vh; width: 24vmin; height: 24vmin; font-size: 3.8vmin; }
   #b-use  { right: calc(6vw + 24vmin); bottom: 14vh; width: 15vmin; height: 15vmin; }
   #b-weap { right: 6vw; bottom: calc(22vh + 26vmin); width: 13vmin; height: 13vmin; }
@@ -54,6 +54,9 @@
     #b-weap { bottom: calc(10vh + 26vmin); }
     #hint-touch { top: calc(75vw + 14vh); }
   }
+  #mouse-hint { display: none; position: fixed; left: 50%; bottom: 24vh; transform: translateX(-50%); z-index: 6;
+    padding: 8px 14px; background: rgba(0,0,0,.7); border: 1px solid #c8102e; font-size: 15px; cursor: pointer; }
+  body.touch #mouse-hint { display: none !important; }
   #crash { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.92); color: #fff;
     padding: 16px; overflow: auto; font-size: 14px; }
   #crash h2 { color: var(--red); margin: 0 0 8px; }
@@ -71,11 +74,12 @@
   <p><b>Паника ядра.</b> <!--LORE-->Любимый ролик Холоса — два анархо-коммунистических фембойчика играют в туза — снесли вместе с БББ. Холос обиделся, свалился со своей сферы, как Лунтик, взял самопал со снежками дынекса и пошёл мстить Линуксляндии.<!--/LORE--></p>
   <button id="play">ИГРАТЬ</button>
   <div id="status">Загрузка…</div>
-  <p class="hint">Клавиатура: стрелки — движение, Ctrl — огонь, Пробел — открыть,
-     Shift — бег, Alt — стрейф, 1–7 — оружие, Tab — карта, Esc — меню.
-     На телефоне: левый палец — ходить, правый — свайпом поворачивать, тап — открыть.</p>
+  <p class="hint">Компьютер: WASD — ходить, мышь — поворот (кликните по игре), левая кнопка или Ctrl — огонь,
+     E или Пробел — открыть, колесо или 1–7 — оружие, Tab — карта, Esc — меню.
+     Телефон: левый палец — ходить, правый — свайпом поворачивать, тап — открыть.</p>
 </div>
 
+<div id="mouse-hint">Кликните, чтобы управлять мышью · Esc — отпустить</div>
 <div id="touch">
   <div id="zone"></div>
   <div id="stick"><div id="knob"></div></div>
@@ -86,10 +90,9 @@
   <div class="btn top" id="b-enter">ВВОД</div>
   <div class="btn top" id="b-yes">ДА</div>
   <div class="btn top" id="b-map">КАРТА</div>
-  <div class="btn top" id="b-run">БЕГ</div>
   <div id="hint-touch">Левый палец — ходить и шагать вбок.<br>Правый — свайп поворачивает, тап открывает двери.<br>ОГОНЬ можно вести пальцем — прицеливаться.</div>
 </div>
 
-<script src="holos.js?v=e89214f298-f6745a"></script>
+<script src="holos.js?v=922833498f-43831a"></script>
 </body>
 </html>

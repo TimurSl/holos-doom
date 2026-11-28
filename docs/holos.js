@@ -5,7 +5,7 @@
   var WAD = "holos.wad";
   // версия сборки (tools/stamp.py): к адресам файлов, чтобы браузер не смешивал
   // старый движок с новым WAD из кэша
-  var VERSION = "e89214f298";
+  var VERSION = "922833498f";
   var statusEl = document.getElementById("status");
   var canvas = document.getElementById("canvas");
   var started = false;
@@ -41,8 +41,8 @@
     left: ["ArrowLeft", "ArrowLeft", 37], right: ["ArrowRight", "ArrowRight", 39],
     fire: ["Control", "ControlLeft", 17], use: [" ", "Space", 32], run: ["Shift", "ShiftLeft", 16],
     esc: ["Escape", "Escape", 27], enter: ["Enter", "Enter", 13], tab: ["Tab", "Tab", 9],
-    y: ["y", "KeyY", 89], sl: [",", "Comma", 188], sr: [".", "Period", 190],
-    next: ["]", "BracketRight", 221]
+    y: ["y", "KeyY", 89], sl: ["a", "KeyA", 65], sr: ["d", "KeyD", 68],
+    next: ["]", "BracketRight", 221], prev: ["[", "BracketLeft", 219]
   };
   for (var d = 1; d <= 7; d++) KEYS["w" + d] = [String(d), "Digit" + d, 48 + d];
   var down = {};
@@ -62,8 +62,21 @@
   // ходьба, влево/вправо — шаг в сторону. Правая половина — свайп поворачивает,
   // короткий тап открывает двери. ОГОНЬ: держать — стрелять, вести пальцем —
   // целиться. Бег включён по умолчанию.
-  var isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
-  if (isTouch) document.body.classList.add("touch");
+  // Режим: сенсорный, только если главный указатель — палец (телефон, планшет).
+  // Хромбук и ноутбук с сенсорным экраном — режим ПК. Режим меняется на ходу:
+  // коснулись экрана — сенсорный, нажали клавишу или двинули мышь — ПК.
+  var isTouch = !!(window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches);
+  function setTouch(on) {
+    if (isTouch === on) return;
+    isTouch = on;
+    document.body.classList.toggle("touch", on);
+    if (on && document.pointerLockElement) document.exitPointerLock();
+    updateMouseHint();
+  }
+  document.body.classList.toggle("touch", isTouch);
+  window.addEventListener("touchstart", function () { setTouch(true); }, { capture: true, passive: true });
+  window.addEventListener("keydown", function (e) { if (e.isTrusted) setTouch(false); }, true);
+  window.addEventListener("pointermove", function (e) { if (e.isTrusted && e.pointerType === "mouse") setTouch(false); }, true);
 
   var LOOK_SENS = 1.0;          // полный экран по ширине = пол-оборота
   function look(dxPixels) {
@@ -100,12 +113,6 @@
   press("b-enter", function () { tap("enter"); });
   press("b-yes", function () { tap("y"); });
   press("b-map", function () { tap("tab"); });
-  var runOn = true;
-  var runEl = press("b-run", function () {
-    runOn = !runOn; key("run", runOn);
-    runEl.classList.toggle("lit", runOn);
-  });
-  runEl.classList.add("lit");
 
   // джойстик и свайп
   var stick = document.getElementById("stick"), knob = document.getElementById("knob");
@@ -165,6 +172,43 @@
   zone.addEventListener("touchend", zoneEnd, { passive: false });
   zone.addEventListener("touchcancel", zoneEnd, { passive: false });
 
+  // ---------- ПК: WASD, мышь (захват указателя), ЛКМ — огонь, E — открыть
+  var MOUSE_SENS = 16;          // единиц поворота на пиксель мыши (65536 — оборот)
+  var mouseHint = document.getElementById("mouse-hint");
+  function updateMouseHint() {
+    if (!mouseHint) return;
+    mouseHint.style.display = (started && !isTouch && !crashed && !document.pointerLockElement) ? "block" : "none";
+  }
+  canvas.addEventListener("click", function () {
+    if (started && !isTouch && canvas.requestPointerLock) canvas.requestPointerLock();
+  });
+  mouseHint.addEventListener("click", function () {
+    if (started && !isTouch && canvas.requestPointerLock) canvas.requestPointerLock();
+  });
+  document.addEventListener("pointerlockchange", function () {
+    if (!document.pointerLockElement) key("fire", false);
+    updateMouseHint();
+  });
+  document.addEventListener("mousemove", function (e) {
+    if (document.pointerLockElement === canvas && Module._holos_look && e.movementX)
+      Module._holos_look(Math.round(e.movementX * MOUSE_SENS));
+  });
+  document.addEventListener("mousedown", function (e) {
+    if (document.pointerLockElement !== canvas) return;
+    e.preventDefault();
+    if (e.button === 0) key("fire", true);
+    else if (e.button === 2) tap("use");
+    else if (e.button === 1) tap("next");
+  });
+  document.addEventListener("mouseup", function (e) {
+    if (e.button === 0) key("fire", false);
+  });
+  document.addEventListener("wheel", function (e) {
+    if (document.pointerLockElement !== canvas) return;
+    e.preventDefault();
+    tap(e.deltaY > 0 ? "next" : "prev");
+  }, { passive: false });
+  document.addEventListener("contextmenu", function (e) { if (started) e.preventDefault(); });
   // подсказка при первом запуске на телефоне
   function showHint() {
     var h = document.getElementById("hint-touch");
@@ -185,6 +229,7 @@
     if (crashed || !started) return;
     crashed = true;
     try { audio.pause(); } catch (e) {}
+    try { if (document.pointerLockElement) document.exitPointerLock(); updateMouseHint(); } catch (e) {}
     var box = document.createElement("div");
     box.id = "crash";
     box.innerHTML = "<h2>Игра упала</h2><p>Пришлите, пожалуйста, этот текст разработчикам:</p><pre></pre>" +
@@ -219,8 +264,11 @@
     preRun: [function () {
       Module.FS.createPreloadedFile("/", WAD, WAD + "?v=" + VERSION, true, false);
       Module.FS.writeFile("/default.cfg",
-        "snd_musicdevice 0\nscreenblocks 10\nshow_messages 1\nusegamma 1\n");
-      Module.FS.writeFile("/extra.cfg", "key_nextweapon 93\nkey_prevweapon 91\nnovert 1\n");
+        "snd_musicdevice 0\nscreenblocks 10\nshow_messages 1\nusegamma 1\n" +
+        // WASD (сканкоды DOS; стрелки работают всегда), мышь — через holos_look, бег всегда
+        "key_up 17\nkey_down 31\nkey_strafeleft 30\nkey_straferight 32\n" +
+        "use_mouse 0\njoyb_speed 29\nsnd_samplerate 22050\n");
+      Module.FS.writeFile("/extra.cfg", "key_nextweapon 27\nkey_prevweapon 26\nnovert 1\n");
     }],
     setStatus: function (t) { if (t) statusEl.textContent = t.replace("Downloading data...", "Загрузка данных…"); },
     onRuntimeInitialized: function () {
@@ -262,18 +310,27 @@
     // разблокировка звука на мобильных: первый play() — внутри жеста
     audio.src = "music/dm2ttl.mp3"; audio.play().catch(function () {}); audio.pause();
     document.getElementById("start").style.display = "none";
+    // размер картинки — в настоящих пикселях экрана (на ПК — на весь экран)
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var bw = window.innerWidth, bh = window.innerHeight;
     if (!isTouch && document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(function () {});
+      bw = Math.max(bw, screen.width); bh = Math.max(bh, screen.height);
     }
+    var ch = Math.min(bh, bw * 3 / 4), cw = ch * 4 / 3;
+    var W = Math.max(640, Math.round(cw * dpr / 2) * 2), H = Math.max(480, Math.round(ch * dpr / 2) * 2);
     var args = ["-iwad", WAD, "-window", "-nogui", "-nomusic", "-config", "/default.cfg", "-extraconfig", "/extra.cfg",
-      "-width", "640", "-height", "480"];
+      "-width", String(W), "-height", String(H)];
     // для отладки: ?warp=5&skill=4
     var q = new URLSearchParams(location.search);
     if (/^\d+$/.test(q.get("warp") || "")) args.push("-warp", q.get("warp"));
     if (/^[1-5]$/.test(q.get("skill") || "")) args.push("-skill", q.get("skill"));
-    if (isTouch) { key("run", true); showHint(); }
+    if (isTouch) showHint();
     Module.callMain(args);
+    // SDL ставит холсту размер в CSS-пикселях; размер на странице задаёт CSS
+    canvas.style.width = ""; canvas.style.height = "";
     canvas.focus();
+    updateMouseHint();
   });
 
   var s = document.createElement("script");

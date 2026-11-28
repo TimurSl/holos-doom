@@ -63,8 +63,10 @@ int I_GetTimeMS(void)
 
 void I_Sleep(int ms)
 {
-    // SDL_Delay(ms);
-    emscripten_sleep(ms);
+    // ХОЛОС: движок собирается без Asyncify (он сильно замедлял весь код),
+    // поэтому спать нельзя. В одиночной игре сон вызывается только при
+    // выходе; кадры идут через emscripten_set_main_loop.
+    (void) ms;
 }
 
 void I_WaitVBL(int count)
