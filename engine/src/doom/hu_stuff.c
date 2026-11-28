@@ -344,10 +344,29 @@ void HU_Init(void)
     j = HU_FONTSTART;
     for (i=0;i<HU_FONTSIZE;i++)
     {
+	int lump;
 	DEH_snprintf(buffer, 9, "STCFN%.3d", j++);
-	hu_font[i] = (patch_t *) W_CacheLumpName(buffer, PU_STATIC);
+	lump = W_CheckNumForName(buffer);
+	hu_font[i] = lump >= 0 ? (patch_t *) W_CacheLumpNum(lump, PU_STATIC) : NULL;
     }
 
+}
+
+int HU_GlyphIndex(int c)
+{
+    int idx;
+
+    c &= 0xff;
+    if (c >= 'a' && c <= 'z')
+        c -= 'a' - 'A';
+    else if (c >= 0xe0)
+        c -= 0x20;              // строчная кириллица -> прописная
+    else if (c == 0xb8)
+        c = 0xa8;               // ё -> Ё
+    idx = c - HU_FONTSTART;
+    if (idx < 0 || idx >= HU_FONTSIZE || hu_font[idx] == NULL)
+        return -1;
+    return idx;
 }
 
 void HU_Stop(void)

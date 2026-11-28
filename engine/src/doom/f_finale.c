@@ -277,8 +277,8 @@ void F_TextWrite (void)
 	    continue;
 	}
 		
-	c = toupper(c) - HU_FONTSTART;
-	if (c < 0 || c> HU_FONTSIZE)
+	c = HU_GlyphIndex((unsigned char) c);
+	if (c < 0)
 	{
 	    cx += 4;
 	    continue;
@@ -501,8 +501,8 @@ void F_CastPrint (const char *text)
 	c = *ch++;
 	if (!c)
 	    break;
-	c = toupper(c) - HU_FONTSTART;
-	if (c < 0 || c> HU_FONTSIZE)
+	c = HU_GlyphIndex((unsigned char) c);
+	if (c < 0)
 	{
 	    width += 4;
 	    continue;
@@ -520,8 +520,8 @@ void F_CastPrint (const char *text)
 	c = *ch++;
 	if (!c)
 	    break;
-	c = toupper(c) - HU_FONTSTART;
-	if (c < 0 || c> HU_FONTSIZE)
+	c = HU_GlyphIndex((unsigned char) c);
+	if (c < 0)
 	{
 	    cx += 4;
 	    continue;

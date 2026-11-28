@@ -29,6 +29,19 @@
 #include "sounds.h"
 #include "s_sound.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+// HOLOS: музыка проигрывается браузером (MP3), движок только сообщает,
+// какой трек нужен. См. docs/holos.js, функции holosMusic*.
+#define JS_MUSIC(name, loop) EM_ASM({ if (window.holosMusic) window.holosMusic(UTF8ToString($0), $1); }, name, loop)
+#define JS_MUSIC_VOLUME(v) EM_ASM({ if (window.holosMusicVolume) window.holosMusicVolume($0); }, v)
+#define JS_MUSIC_PAUSE(p) EM_ASM({ if (window.holosMusicPause) window.holosMusicPause($0); }, p)
+#else
+#define JS_MUSIC(name, loop)
+#define JS_MUSIC_VOLUME(v)
+#define JS_MUSIC_PAUSE(p)
+#endif
+
 #include "m_misc.h"
 #include "m_random.h"
 #include "m_argv.h"
@@ -534,6 +547,7 @@ void S_StartSound(void *origin_p, int sfx_id)
 
 void S_PauseSound(void)
 {
+    JS_MUSIC_PAUSE(1);
     if (mus_playing && !mus_paused)
     {
         I_PauseSong();
@@ -543,6 +557,7 @@ void S_PauseSound(void)
 
 void S_ResumeSound(void)
 {
+    JS_MUSIC_PAUSE(0);
     if (mus_playing && mus_paused)
     {
         I_ResumeSong();
@@ -630,6 +645,7 @@ void S_SetMusicVolume(int volume)
     }
 
     I_SetMusicVolume(volume);
+    JS_MUSIC_VOLUME(volume);
 }
 
 void S_SetSfxVolume(int volume)
@@ -683,6 +699,7 @@ void S_ChangeMusic(int musicnum, int looping)
 
     // shutdown old music
     S_StopMusic();
+    JS_MUSIC(DEH_String(music->name), looping);
 
     // get lumpnum if neccessary
     if (!music->lumpnum)
@@ -707,6 +724,7 @@ boolean S_MusicPlaying(void)
 
 void S_StopMusic(void)
 {
+    JS_MUSIC("", 0);
     if (mus_playing)
     {
         if (mus_paused)

@@ -25,6 +25,7 @@
 #include "i_swap.h"
 
 #include "hu_lib.h"
+#include "hu_stuff.h"
 #include "r_local.h"
 #include "r_draw.h"
 
@@ -105,15 +106,14 @@ HUlib_drawTextLine
     x = l->x;
     for (i=0;i<l->len;i++)
     {
-	c = toupper(l->l[i]);
-	if (c != ' '
-	    && c >= l->sc
-	    && c <= '_')
+	int g = HU_GlyphIndex((unsigned char) l->l[i]);
+	c = (unsigned char) l->l[i];
+	if (c != ' ' && g >= 0)
 	{
-	    w = SHORT(l->f[c - l->sc]->width);
+	    w = SHORT(l->f[g]->width);
 	    if (x+w > SCREENWIDTH)
 		break;
-	    V_DrawPatchDirect(x, l->y, l->f[c - l->sc]);
+	    V_DrawPatchDirect(x, l->y, l->f[g]);
 	    x += w;
 	}
 	else

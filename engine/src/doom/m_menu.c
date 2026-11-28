@@ -1260,8 +1260,8 @@ int M_StringWidth(const char *string)
 	
     for (i = 0;i < strlen(string);i++)
     {
-	c = toupper(string[i]) - HU_FONTSTART;
-	if (c < 0 || c >= HU_FONTSIZE)
+	c = HU_GlyphIndex((unsigned char) string[i]);
+	if (c < 0)
 	    w += 4;
 	else
 	    w += SHORT (hu_font[c]->width);
@@ -1322,8 +1322,8 @@ M_WriteText
 	    continue;
 	}
 		
-	c = toupper(c) - HU_FONTSTART;
-	if (c < 0 || c>= HU_FONTSIZE)
+	c = HU_GlyphIndex((unsigned char) c);
+	if (c < 0)
 	{
 	    cx += 4;
 	    continue;

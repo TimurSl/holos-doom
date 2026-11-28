@@ -42,7 +42,7 @@ emcc $OBJS -o "$OUT/holos-doom.js" $PORTS -O2 \
   -sWASM=1 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sFORCE_FILESYSTEM=1 \
   -sEXPORTED_RUNTIME_METHODS=FS,callMain,ccall -sEXIT_RUNTIME=1 \
   -sERROR_ON_UNDEFINED_SYMBOLS=0 -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 \
-  -sINVOKE_RUN=0 -sENVIRONMENT=web -lwebsocket.js -lidbfs.js
+  -sINVOKE_RUN=0 -sENVIRONMENT=web -sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=$UTF8ToString -lwebsocket.js -lidbfs.js
 
 mkdir -p "$ROOT/docs"
 cp "$OUT/holos-doom.js" "$OUT/holos-doom.wasm" "$ROOT/docs/"

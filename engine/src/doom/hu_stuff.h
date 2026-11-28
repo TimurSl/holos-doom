@@ -25,10 +25,14 @@
 // Globally visible constants.
 //
 #define HU_FONTSTART	'!'	// the first font characters
-#define HU_FONTEND	'_'	// the last font characters
+#define HU_FONTEND	255	// HOLOS: шрифт расширен до CP1251 (кириллица)
 
 // Calculate # of glyphs in font.
-#define HU_FONTSIZE	(HU_FONTEND - HU_FONTSTART + 1)	
+#define HU_FONTSIZE	(HU_FONTEND - HU_FONTSTART + 1)
+
+// Индекс глифа в hu_font для символа (CP1251) или -1, если глифа нет.
+int HU_GlyphIndex(int c);
+
 
 #define HU_BROADCAST	5
 

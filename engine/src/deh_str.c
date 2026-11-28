@@ -80,9 +80,60 @@ static deh_substitution_t *SubstitutionForString(const char *s)
 // Look up a string to see if it has been replaced with something else
 // This will be used throughout the program to substitute text
 
+// HOLOS: все строки игры написаны в UTF-8. Шрифт Doom однобайтовый, поэтому
+// при первом обращении строка перекодируется в CP1251 (прописными буквами)
+// и запоминается как замена.
+static char *Utf8ToCp1251(const char *s)
+{
+    const unsigned char *p = (const unsigned char *) s;
+    char *out = malloc(strlen(s) * 3 + 1);
+    char *o = out;
+
+    while (*p)
+    {
+        unsigned int cp;
+
+        if (*p < 0x80)
+        {
+            *o++ = (char) *p++;
+            continue;
+        }
+        if ((*p & 0xe0) == 0xc0 && p[1])
+        {
+            cp = ((p[0] & 0x1f) << 6) | (p[1] & 0x3f);
+            p += 2;
+        }
+        else if ((*p & 0xf0) == 0xe0 && p[1] && p[2])
+        {
+            cp = ((p[0] & 0x0f) << 12) | ((p[1] & 0x3f) << 6) | (p[2] & 0x3f);
+            p += 3;
+        }
+        else
+        {
+            // 4-байтовые последовательности (эмодзи) пропускаем
+            p++;
+            while ((*p & 0xc0) == 0x80) p++;
+            continue;
+        }
+
+        if (cp >= 0x410 && cp <= 0x42f)       *o++ = (char) (0xc0 + cp - 0x410);
+        else if (cp >= 0x430 && cp <= 0x44f)  *o++ = (char) (0xc0 + cp - 0x430);
+        else if (cp == 0x401 || cp == 0x451)  *o++ = (char) 0xa8;
+        else if (cp == 0xab)                  *o++ = (char) 0xab;
+        else if (cp == 0xbb)                  *o++ = (char) 0xbb;
+        else if (cp == 0x2014 || cp == 0x2013) *o++ = '-';
+        else if (cp == 0x2026) { *o++ = '.'; *o++ = '.'; *o++ = '.'; }
+        else if (cp == 0x2116)                *o++ = 'N';
+        else                                  *o++ = '?';
+    }
+    *o = '\0';
+    return out;
+}
+
 const char *DEH_String(const char *s)
 {
     deh_substitution_t *subst;
+    const unsigned char *p;
 
     subst = SubstitutionForString(s);
 
@@ -90,10 +141,20 @@ const char *DEH_String(const char *s)
     {
         return subst->to_text;
     }
-    else
+
+    for (p = (const unsigned char *) s; *p; ++p)
     {
-        return s;
+        if (*p >= 0x80)
+        {
+            char *conv = Utf8ToCp1251(s);
+            DEH_AddStringReplacement(s, conv);
+            free(conv);
+            subst = SubstitutionForString(s);
+            return subst != NULL ? subst->to_text : s;
+        }
     }
+
+    return s;
 }
 
 static void InitHashTable(void)
