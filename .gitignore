@@ -18,3 +18,4 @@ __pycache__/
 /engine/**/Makefile.in
 /engine/Makefile
 /engine/Makefile.in
+/music/
