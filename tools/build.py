@@ -107,7 +107,7 @@ MENU = {
     "WIF": ("пройден", "red"), "WIENTER": ("далее:", "red"),
     "WIOSTK": ("убито", "red"), "WIOSTI": ("предметы", "red"),
     "WIOSTS": ("тайники", "red"), "WISCRT2": ("тайники", "red"),
-    "WITIME": ("время", "red"), "WIPAR": ("норма", "red"), "WISUCKS": ("вечность", "red"),
+    "WITIME": ("время", "red"), "WIPAR": ("цель", "red"), "WISUCKS": ("вечность", "red"),
     "WIMSTT": ("всего", "red"), "WIKILRS": ("убил", "red"), "WIVCTMS": ("жертвы", "red"),
     "WIFRGS": ("фраги", "red"), "WIMSTAR": ("вы", "red"),
 }
