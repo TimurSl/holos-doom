@@ -5,7 +5,7 @@
   var WAD = "holos.wad";
   // версия сборки (tools/stamp.py): к адресам файлов, чтобы браузер не смешивал
   // старый движок с новым WAD из кэша
-  var VERSION = "bf1bd25078";
+  var VERSION = "e89214f298";
   var statusEl = document.getElementById("status");
   var canvas = document.getElementById("canvas");
   var started = false;
@@ -41,7 +41,8 @@
     left: ["ArrowLeft", "ArrowLeft", 37], right: ["ArrowRight", "ArrowRight", 39],
     fire: ["Control", "ControlLeft", 17], use: [" ", "Space", 32], run: ["Shift", "ShiftLeft", 16],
     esc: ["Escape", "Escape", 27], enter: ["Enter", "Enter", 13], tab: ["Tab", "Tab", 9],
-    y: ["y", "KeyY", 89]
+    y: ["y", "KeyY", 89], sl: [",", "Comma", 188], sr: [".", "Period", 190],
+    next: ["]", "BracketRight", 221]
   };
   for (var d = 1; d <= 7; d++) KEYS["w" + d] = [String(d), "Digit" + d, 48 + d];
   var down = {};
@@ -57,64 +58,121 @@
   function tap(name) { key(name, true); setTimeout(function () { key(name, false); }, 90); }
 
   // ---------- сенсорное управление
+  // Левая половина экрана — джойстик там, где коснулся палец: вверх/вниз —
+  // ходьба, влево/вправо — шаг в сторону. Правая половина — свайп поворачивает,
+  // короткий тап открывает двери. ОГОНЬ: держать — стрелять, вести пальцем —
+  // целиться. Бег включён по умолчанию.
   var isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
   if (isTouch) document.body.classList.add("touch");
 
-  function hold(id, name) {
+  var LOOK_SENS = 1.0;          // полный экран по ширине = пол-оборота
+  function look(dxPixels) {
+    if (!Module._holos_look) return;
+    var units = Math.round(dxPixels * LOOK_SENS * 32768 / Math.max(320, window.innerWidth));
+    if (units) Module._holos_look(units);
+  }
+  function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+  function press(id, fn, release) {
     var el = document.getElementById(id);
-    el.addEventListener("touchstart", function (e) { e.preventDefault(); el.classList.add("on"); key(name, true); }, { passive: false });
-    var up = function (e) { e.preventDefault(); el.classList.remove("on"); key(name, false); };
+    el.addEventListener("touchstart", function (e) { e.preventDefault(); e.stopPropagation(); el.classList.add("on"); fn(e); }, { passive: false });
+    var up = function (e) { e.preventDefault(); e.stopPropagation(); el.classList.remove("on"); if (release) release(e); };
     el.addEventListener("touchend", up, { passive: false });
     el.addEventListener("touchcancel", up, { passive: false });
+    return el;
   }
-  function press(id, fn) {
-    var el = document.getElementById(id);
-    el.addEventListener("touchstart", function (e) { e.preventDefault(); el.classList.add("on"); fn(); }, { passive: false });
-    el.addEventListener("touchend", function (e) { e.preventDefault(); el.classList.remove("on"); }, { passive: false });
-  }
-  hold("b-fire", "fire");
-  hold("b-use", "use");
+
+  // огонь + прицеливание тем же пальцем
+  var fireEl = press("b-fire", function (e) {
+    key("fire", true); vibrate(10);
+    fireEl.lastX = e.changedTouches[0].clientX;
+  }, function () { key("fire", false); });
+  fireEl.addEventListener("touchmove", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    var t = e.changedTouches[0];
+    look(t.clientX - fireEl.lastX);
+    fireEl.lastX = t.clientX;
+  }, { passive: false });
+
+  press("b-weap", function () { tap("next"); vibrate(10); });
+  press("b-use", function () { key("use", true); vibrate(10); }, function () { key("use", false); });
   press("b-menu", function () { tap("esc"); });
   press("b-enter", function () { tap("enter"); });
   press("b-yes", function () { tap("y"); });
   press("b-map", function () { tap("tab"); });
-  var runOn = false;
-  press("b-run", function () {
-    runOn = !runOn;
-    key("run", runOn);
-    document.getElementById("b-run").style.borderColor = runOn ? "#f33" : "";
+  var runOn = true;
+  var runEl = press("b-run", function () {
+    runOn = !runOn; key("run", runOn);
+    runEl.classList.toggle("lit", runOn);
   });
-  var weapon = 2;
-  press("b-weap", function () { weapon = weapon % 7 + 1; tap("w" + weapon); });
+  runEl.classList.add("lit");
 
-  // джойстик: вверх/вниз — ход, влево/вправо — поворот
-  var stick = document.getElementById("stick"), knob = document.getElementById("knob"), stickId = null;
-  function stickMove(t) {
-    var r = stick.getBoundingClientRect();
-    var dx = (t.clientX - (r.left + r.width / 2)) / (r.width / 2);
-    var dy = (t.clientY - (r.top + r.height / 2)) / (r.height / 2);
-    var len = Math.hypot(dx, dy);
-    if (len > 1) { dx /= len; dy /= len; }
-    knob.style.transform = "translate(" + dx * 60 + "%," + dy * 60 + "%)";
-    var dz = 0.3;
-    key("up", dy < -dz); key("down", dy > dz);
-    key("left", dx < -dz); key("right", dx > dz);
+  // джойстик и свайп
+  var stick = document.getElementById("stick"), knob = document.getElementById("knob");
+  var moveId = null, moveX = 0, moveY = 0;
+  var lookId = null, lookX = 0, lookStartX = 0, lookStartY = 0, lookStartT = 0, lookMoved = 0;
+  function stickRadius() { return Math.min(window.innerWidth, window.innerHeight) * 0.14; }
+  function setMove(dx, dy) {
+    var r = stickRadius(), len = Math.hypot(dx, dy);
+    if (len > r) { dx = dx / len * r; dy = dy / len * r; }
+    knob.style.transform = "translate(" + dx + "px," + dy + "px)";
+    var nx = dx / r, ny = dy / r, dz = 0.3;
+    key("up", ny < -dz); key("down", ny > dz);
+    key("sl", nx < -dz); key("sr", nx > dz);
   }
-  function stickEnd() {
-    stickId = null;
-    knob.style.transform = "";
-    key("up", false); key("down", false); key("left", false); key("right", false);
+  function moveEnd() {
+    moveId = null; stick.style.display = "none";
+    key("up", false); key("down", false); key("sl", false); key("sr", false);
   }
-  stick.addEventListener("touchstart", function (e) {
+  var zone = document.getElementById("zone");
+  zone.addEventListener("touchstart", function (e) {
     e.preventDefault();
-    var t = e.changedTouches[0]; stickId = t.identifier; stickMove(t);
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      if (t.clientX < window.innerWidth / 2 && moveId === null) {
+        moveId = t.identifier; moveX = t.clientX; moveY = t.clientY;
+        stick.style.left = moveX + "px"; stick.style.top = moveY + "px";
+        stick.style.display = "block"; setMove(0, 0);
+      } else if (t.clientX >= window.innerWidth / 2 && lookId === null) {
+        lookId = t.identifier; lookX = lookStartX = t.clientX; lookStartY = t.clientY;
+        lookStartT = Date.now(); lookMoved = 0;
+      }
+    }
   }, { passive: false });
-  stick.addEventListener("touchmove", function (e) {
+  zone.addEventListener("touchmove", function (e) {
     e.preventDefault();
-    for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === stickId) stickMove(e.changedTouches[i]);
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      if (t.identifier === moveId) setMove(t.clientX - moveX, t.clientY - moveY);
+      else if (t.identifier === lookId) {
+        look(t.clientX - lookX);
+        lookX = t.clientX;
+        lookMoved = Math.max(lookMoved, Math.hypot(t.clientX - lookStartX, t.clientY - lookStartY));
+      }
+    }
   }, { passive: false });
-  stick.addEventListener("touchend", function (e) { e.preventDefault(); stickEnd(); }, { passive: false });
-  stick.addEventListener("touchcancel", function (e) { e.preventDefault(); stickEnd(); }, { passive: false });
+  var zoneEnd = function (e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      if (t.identifier === moveId) moveEnd();
+      else if (t.identifier === lookId) {
+        lookId = null;
+        if (lookMoved < 12 && Date.now() - lookStartT < 300) { tap("use"); vibrate(10); }  // тап — открыть
+      }
+    }
+  };
+  zone.addEventListener("touchend", zoneEnd, { passive: false });
+  zone.addEventListener("touchcancel", zoneEnd, { passive: false });
+
+  // подсказка при первом запуске на телефоне
+  function showHint() {
+    var h = document.getElementById("hint-touch");
+    if (!h) return;
+    h.style.display = "block";
+    setTimeout(function () { h.style.opacity = "0"; }, 5000);
+    setTimeout(function () { h.style.display = "none"; }, 6000);
+  }
 
   // ---------- если движок упал: показать причину вместо чёрного экрана
   var lastLines = [];
@@ -150,7 +208,11 @@
     noInitialRun: true,
     canvas: canvas,
     print: function (t) { console.log(t); remember(t); },
-    printErr: function (t) { console.warn(t); remember(t); },
+    printErr: function (t) {
+      console.warn(t); remember(t);
+      // I_Error движка: сообщение, затем повторные вызовы — игра остановилась
+      if (/recursive call to I_Error|^Error:/.test(String(t))) crash("ошибка движка");
+    },
     locateFile: function (path) { return path + "?v=" + VERSION; },
     onAbort: function (what) { crash("abort: " + what); },
     onExit: function (code) { if (code !== 0) crash("код выхода " + code); },
@@ -158,6 +220,7 @@
       Module.FS.createPreloadedFile("/", WAD, WAD + "?v=" + VERSION, true, false);
       Module.FS.writeFile("/default.cfg",
         "snd_musicdevice 0\nscreenblocks 10\nshow_messages 1\nusegamma 1\n");
+      Module.FS.writeFile("/extra.cfg", "key_nextweapon 93\nkey_prevweapon 91\nnovert 1\n");
     }],
     setStatus: function (t) { if (t) statusEl.textContent = t.replace("Downloading data...", "Загрузка данных…"); },
     onRuntimeInitialized: function () {
@@ -202,12 +265,13 @@
     if (!isTouch && document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(function () {});
     }
-    var args = ["-iwad", WAD, "-window", "-nogui", "-nomusic", "-config", "/default.cfg",
+    var args = ["-iwad", WAD, "-window", "-nogui", "-nomusic", "-config", "/default.cfg", "-extraconfig", "/extra.cfg",
       "-width", "640", "-height", "480"];
     // для отладки: ?warp=5&skill=4
     var q = new URLSearchParams(location.search);
     if (/^\d+$/.test(q.get("warp") || "")) args.push("-warp", q.get("warp"));
     if (/^[1-5]$/.test(q.get("skill") || "")) args.push("-skill", q.get("skill"));
+    if (isTouch) { key("run", true); showHint(); }
     Module.callMain(args);
     canvas.focus();
   });
