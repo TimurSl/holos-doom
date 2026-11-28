@@ -74,6 +74,7 @@ static textscreen_t textscreens[] =
     { doom,      4, 8,  "MFLR8_3",   E4TEXT},
 
     // ХОЛОС: главы после MAP04 и MAP08, вход в секрет из MAP06 и выход из него, финал MAP12
+    { doom2,     1, 0,  "FLAT5_4",   C3TEXT},   // пролог перед MAP01
     { doom2,     1, 4,  "SLIME16",   C1TEXT},
     { doom2,     1, 8,  "RROCK14",   C2TEXT},
     { doom2,     1, 12, "RROCK17",   C4TEXT},

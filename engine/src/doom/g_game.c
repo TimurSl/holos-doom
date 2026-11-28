@@ -1515,6 +1515,14 @@ void G_DoNewGame(void)
     consoleplayer = 0;
     G_InitNew(d_skill, d_episode, d_map);
     gameaction = ga_nothing;
+
+    // ХОЛОС: перед первым уровнем — пролог (текст C3TEXT). После него
+    // G_DoWorldDone загрузит MAP01 (gamemap = wminfo.next + 1).
+    if (gamemode == commercial && d_map == 1) {
+        wminfo.next = 0;
+        gamemap = 0;
+        F_StartFinale();
+    }
 }
 
 void G_InitNew(skill_t skill, int episode, int map)

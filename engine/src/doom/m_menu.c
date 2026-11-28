@@ -513,7 +513,7 @@ void M_ReadSaveStrings(void)
 	handle = fopen(name, "rb");
         if (handle == NULL)
         {
-            M_StringCopy(savegamestrings[i], EMPTYSTRING, SAVESTRINGSIZE);
+            M_StringCopy(savegamestrings[i], DEH_String(EMPTYSTRING), SAVESTRINGSIZE);
             LoadMenu[i].status = 0;
             continue;
         }
@@ -677,7 +677,7 @@ void M_SaveSelect(int choice)
 
     saveSlot = choice;
     M_StringCopy(saveOldString,savegamestrings[choice], SAVESTRINGSIZE);
-    if (!strcmp(savegamestrings[choice], EMPTYSTRING))
+    if (!strcmp(savegamestrings[choice], DEH_String(EMPTYSTRING)))
     {
         savegamestrings[choice][0] = 0;
 

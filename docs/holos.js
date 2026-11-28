@@ -127,10 +127,37 @@
     }],
     setStatus: function (t) { if (t) statusEl.textContent = t.replace("Downloading data...", "Загрузка данных…"); },
     onRuntimeInitialized: function () {
-      ready = true;
-      statusEl.textContent = "Готово. Нажмите «ИГРАТЬ».";
+      // сохранения: каталог движка /libsdl живёт в IndexedDB браузера
+      var FS = Module.FS;
+      var done = function () {
+        ready = true;
+        statusEl.textContent = "Готово. Нажмите «ИГРАТЬ».";
+      };
+      try {
+        try { FS.mkdir("/libsdl"); } catch (e) {}
+        FS.mount(FS.filesystems.IDBFS, {}, "/libsdl");
+        FS.syncfs(true, function (err) {
+          if (err) console.warn("сохранения не загружены", err);
+          done();
+        });
+      } catch (e) {
+        console.warn("IndexedDB недоступна, сохранения не переживут перезагрузку", e);
+        done();
+      }
     }
   };
+
+  var syncing = false;
+  function persist() {
+    if (!started || syncing || !Module.FS) return;
+    syncing = true;
+    try {
+      Module.FS.syncfs(false, function () { syncing = false; });
+    } catch (e) { syncing = false; }
+  }
+  setInterval(persist, 5000);
+  window.addEventListener("pagehide", persist);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) persist(); });
 
   document.getElementById("play").addEventListener("click", function () {
     if (!ready || started) return;
