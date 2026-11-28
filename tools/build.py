@@ -282,6 +282,8 @@ def main():
     update_start_screen()
     w.save(OUT)
     print("готово:", OUT, os.path.getsize(OUT) // 1024, "КБ")
+    import stamp
+    stamp.stamp()
 
 
 if __name__ == "__main__":

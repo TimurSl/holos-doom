@@ -49,4 +49,5 @@ emcc $OBJS -o "$OUT/holos-doom.js" $PORTS -O2 \
 
 mkdir -p "$ROOT/docs"
 cp "$OUT/holos-doom.js" "$OUT/holos-doom.wasm" "$ROOT/docs/"
+python3 "$ROOT/tools/stamp.py"
 echo "Движок собран: docs/holos-doom.{js,wasm}"

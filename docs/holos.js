@@ -3,6 +3,9 @@
   "use strict";
 
   var WAD = "holos.wad";
+  // версия сборки (tools/stamp.py): к адресам файлов, чтобы браузер не смешивал
+  // старый движок с новым WAD из кэша
+  var VERSION = "bf1bd25078";
   var statusEl = document.getElementById("status");
   var canvas = document.getElementById("canvas");
   var started = false;
@@ -113,15 +116,46 @@
   stick.addEventListener("touchend", function (e) { e.preventDefault(); stickEnd(); }, { passive: false });
   stick.addEventListener("touchcancel", function (e) { e.preventDefault(); stickEnd(); }, { passive: false });
 
+  // ---------- если движок упал: показать причину вместо чёрного экрана
+  var lastLines = [];
+  function remember(t) {
+    lastLines.push(String(t));
+    if (lastLines.length > 12) lastLines.shift();
+  }
+  var crashed = false;
+  function crash(reason) {
+    if (crashed || !started) return;
+    crashed = true;
+    try { audio.pause(); } catch (e) {}
+    var box = document.createElement("div");
+    box.id = "crash";
+    box.innerHTML = "<h2>Игра упала</h2><p>Пришлите, пожалуйста, этот текст разработчикам:</p><pre></pre>" +
+      "<button>Перезапустить</button>";
+    box.querySelector("pre").textContent = reason + "\n\n" + lastLines.join("\n") +
+      "\n\nверсия " + VERSION + "\n" + navigator.userAgent;
+    box.querySelector("button").onclick = function () { location.reload(); };
+    document.body.appendChild(box);
+  }
+  window.addEventListener("error", function (e) {
+    // ошибки расширений браузера и посторонних скриптов не считаем
+    if (e.filename && e.filename.indexOf(location.origin) !== 0) return;
+    if (/ResizeObserver/.test(String(e.message))) return;
+    crash(String(e.message || e.error || e));
+  });
+  window.addEventListener("unhandledrejection", function (e) { crash("promise: " + String(e.reason)); });
+
   // ---------- движок
   var ready = false;
   window.Module = {
     noInitialRun: true,
     canvas: canvas,
-    print: function (t) { console.log(t); },
-    printErr: function (t) { console.warn(t); },
+    print: function (t) { console.log(t); remember(t); },
+    printErr: function (t) { console.warn(t); remember(t); },
+    locateFile: function (path) { return path + "?v=" + VERSION; },
+    onAbort: function (what) { crash("abort: " + what); },
+    onExit: function (code) { if (code !== 0) crash("код выхода " + code); },
     preRun: [function () {
-      Module.FS.createPreloadedFile("/", WAD, WAD, true, false);
+      Module.FS.createPreloadedFile("/", WAD, WAD + "?v=" + VERSION, true, false);
       Module.FS.writeFile("/default.cfg",
         "snd_musicdevice 0\nscreenblocks 10\nshow_messages 1\nusegamma 1\n");
     }],
@@ -179,6 +213,6 @@
   });
 
   var s = document.createElement("script");
-  s.src = "holos-doom.js";
+  s.src = "holos-doom.js?v=" + VERSION;
   document.body.appendChild(s);
 })();
