@@ -24,7 +24,7 @@
   s дробовик  u двустволка  C пулемёт  K ракетомёт  P плазмаган  G BFG  x бензопила
   f обойма  F ящик патронов  t патроны дроби  T ящик дроби  j ракета  J ящик ракет
   Q батарея  N блок батарей
-  & бочка  ! факел  | техно-колонна  ? лампа
+  & бочка  ! факел  | техно-колонна  ? лампа  " жёсткий диск с роликом
 """
 import glob, math, os, shutil, struct, subprocess, sys, tempfile
 from collections import deque
@@ -66,9 +66,13 @@ THINGS = {
     "`": 2015, "O": 2013, "H": 83, "I": 2022, "k": 8, "V": 2023,
     "s": 2001, "u": 82, "C": 2002, "K": 2003, "P": 2004, "G": 2006, "x": 2005,
     "f": 2007, "F": 2048, "t": 2008, "T": 2049, "j": 2010, "J": 2046, "Q": 2047, "N": 17,
-    "&": 2035, "!": 46, "|": 48, "?": 2028,
+    "&": 2035, "!": 46, "|": 48, "?": 2028, '"': 86,
 }
 MONSTERS = set("zgcidplhnovmaeqXZw")
+# (радиус, рост) монстров из info.c
+SIZES = {"z": (20, 56), "g": (20, 56), "c": (20, 56), "i": (20, 56), "d": (30, 56), "p": (30, 56),
+         "l": (16, 56), "h": (31, 56), "n": (24, 64), "o": (24, 64), "v": (20, 56), "m": (48, 64),
+         "a": (64, 64), "e": (31, 56), "q": (20, 56), "X": (40, 110), "Z": (128, 100), "w": (20, 56)}
 KEYS = {"b", "y", "r"}
 
 
@@ -473,6 +477,24 @@ def validate(level, parsed):
     lost = [(ch, x, y) for ch, x, y in things if (x, y) not in reached and ch in KEYS]
     if lost:
         problems.append("недостижимые ключи: %s" % lost)
+    # монстр должен помещаться: радиус и рост против соседних клеток
+    for ch, x, y in things:
+        if ch not in SIZES:
+            continue
+        r, height = SIZES[ch]
+        k = (r - CELL // 2 + CELL - 1) // CELL if r > CELL // 2 else 0
+        here = d(sect[y][x])
+        for yy in range(y - k, y + k + 1):
+            for xx in range(x - k, x + k + 1):
+                ch2 = sect[yy][xx] if 0 <= xx < W and 0 <= yy < H else None
+                nd = d(ch2) if ch2 else None
+                if not nd or nd.get("door") or abs(nd["floor"] - here["floor"]) > 24 \
+                        or nd["ceil"] - max(nd["floor"], here["floor"]) < height:
+                    problems.append("%s в (%d,%d) не помещается (клетка %d,%d)" % (ch, x, y, xx, yy))
+                    break
+            else:
+                continue
+            break
     unreached = [(ch, x, y) for ch, x, y in things if (x, y) not in reached and ch in MONSTERS]
     if len(unreached) > 0 and not level.get("allow_unreached"):
         problems.append("недостижимые монстры: %d, напр. %s" % (len(unreached), unreached[:3]))

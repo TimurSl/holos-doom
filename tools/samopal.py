@@ -93,6 +93,24 @@ def _pile(n, box=False):
     return im
 
 
+def _hdd(frame):
+    """Жёсткий диск с резервной копией ролика: на столе, огонёк мигает."""
+    im = Image.new("RGBA", (26, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 12, 25, 15), fill=WOOD)              # столешница
+    d.line([(0, 12), (25, 12)], fill=(170, 110, 60))
+    d.rectangle((2, 16, 4, 23), fill=WOOD_D)              # ножки
+    d.rectangle((21, 16, 23, 23), fill=WOOD_D)
+    d.rectangle((6, 3, 19, 11), fill=(35, 35, 40))        # корпус диска
+    d.line([(6, 3), (19, 3)], fill=(80, 80, 90))
+    d.rectangle((8, 6, 15, 8), fill=(220, 220, 220))      # наклейка
+    d.line([(9, 7), (14, 7)], fill=(200, 30, 30))
+    led = [(40, 120, 255), (120, 200, 255), (40, 120, 255), (10, 40, 90)][frame]
+    d.rectangle((17, 9, 18, 10), fill=led)
+    d.line([(19, 8), (24, 11)], fill=(30, 30, 30))       # кабель
+    return im
+
+
 def _patch(pal, img, left, top, scale=2):
     img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
     idx, mask = pal.quantize(img)
@@ -120,9 +138,12 @@ def build(wad, pal):
     out["CLIPA0"] = _patch(pal, c, c.width, c.height * 2)
     a = _pile(6, box=True)
     out["AMMOA0"] = _patch(pal, a, a.width, a.height * 2)
+    for k, frame in enumerate("ABCD"):                   # TLP2 (вещь 86) -> жёсткий диск
+        h = _hdd(k)
+        out["TLP2%s0" % frame] = _patch(pal, h, h.width, h.height * 2)
     s, e = wad.find("S_START"), wad.find("S_END")
     wad.lumps = [l for i, l in enumerate(wad.lumps)
-                 if not (s < i < e and l[0][:4] in ("PISG", "PISF", "PLSS", "PLSE", "CLIP", "AMMO"))]
+                 if not (s < i < e and l[0][:4] in ("PISG", "PISF", "PLSS", "PLSE", "CLIP", "AMMO", "TLP2"))]
     e = wad.find("S_END")
     wad.lumps[e:e] = [[n, d] for n, d in out.items()]
     print("самопал:", len(out), "кадров")

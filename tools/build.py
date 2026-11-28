@@ -178,13 +178,13 @@ def load_example(name):
 
 def title_screen(pal):
     W, H = 320, 200
-    # фон: тёмно-красное зарево
+    # фон: синяя каменная кладка, как в Wolfenstein, с тёмной виньеткой
+    import wolf
+    tile = wolf.WALLS["WBLUE"]("WBLUE").astype(float)
+    bg = np.tile(tile, (4, 5, 1))[:H, :W]
     y, x = np.mgrid[0:H, 0:W]
-    r = np.hypot((x - 160) / 160, (y - 90) / 110)
-    bg = np.zeros((H, W, 3))
-    bg[..., 0] = np.clip(110 * (1 - r) + 10, 0, 255)
-    bg[..., 1] = np.clip(12 * (1 - r), 0, 255)
-    bg[..., 2] = np.clip(8 * (1 - r), 0, 255)
+    r = np.hypot((x - 160) / 170, (y - 70) / 120)
+    bg *= np.clip(0.75 - 0.45 * r, 0.2, 1)[..., None]
     img = Image.fromarray(bg.astype(np.uint8), "RGB").convert("RGBA")
     faces = ["linux.jpg", "redhat.png", "windowschan.webp", "poctikk.png", "bearbo1.jpg",
              "archevod.jpg", "mahito.webp", "kiwi.webp", "femme.png", "diablofat.webp"]
@@ -222,6 +222,24 @@ def credit_screen(wad, pal):
     return raw_picture(idx)
 
 
+def chunky_sprites(wad, ours):
+    """Остальные спрайты Freedoom (оружие, предметы, снаряды) — крупными пикселями."""
+    s, e = wad.find("S_START"), wad.find("S_END")
+    n = 0
+    for i in range(s + 1, e):
+        name, data = wad.lumps[i]
+        if name[:4] in ours or len(data) < 8:
+            continue
+        px, w, h, l, t = decode_patch(data)
+        # блоки 2x2 привязаны к точке опоры спрайта, чтобы кадры не дрожали
+        ox, oy = l % 2, t % 2
+        out = [[px[min(h - 1, ((y + oy) // 2) * 2 - oy)][min(w - 1, max(0, ((x + ox) // 2) * 2 - ox))]
+                if ((y + oy) // 2) * 2 - oy >= 0 else px[y][x] for x in range(w)] for y in range(h)]
+        wad.lumps[i][1] = encode_patch(out, w, h, l, t)
+        n += 1
+    print("пиксельные спрайты Freedoom:", n)
+
+
 def update_start_screen():
     """Предыстория из tools/lore.py -> стартовый экран docs/index.html."""
     import html
@@ -252,11 +270,9 @@ def main():
     import wolf, samopal
     wolf.build(w, pal)
     samopal.build(w, pal)
-    try:
-        import sprites
-        sprites.build(w, pal)
-    except ImportError:
-        pass
+    import sprites
+    sprites.build(w, pal)
+    chunky_sprites(w, ours=set(sprites.CHARS) | {"PISG", "PISF", "PLSS", "PLSE", "CLIP", "AMMO", "TLP2"})
     try:
         import maps
         maps.build(w)

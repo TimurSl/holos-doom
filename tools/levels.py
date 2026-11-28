@@ -366,7 +366,8 @@ def pens():
     c.fill(2, 26, 8, 8, ".")
     c.fill(38, 26, 8, 8, ".")
     c.at(2, 26, "        \n   @    \n        \n f   s  \n        \n  u     \n   T  ' \n        ")
-    c.at(38, 26, "  w  w  \n\n  EEEE  \n  EEEE  \n\n w    w \n\n  ?  ?  ")
+    # кабинет Дурова: стол с жёстким диском перед лифтом-выходом
+    c.at(38, 26, "  w  w  \n\n  EEEE  \n  EEEE  \n   \"    \n w    w \n\n  ?  ?  ")
     c.at(2, 2, " O  w   \n\n  k     \n")
     return str(c)
 
