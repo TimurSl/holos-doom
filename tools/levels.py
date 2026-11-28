@@ -292,7 +292,7 @@ def newcal():
 
 
 def fat_throne():
-    """MAP11: Трон толстяка — ДиаблоФат; после его смерти опускается стена (тег 666)."""
+    """MAP12: Трон толстяка — ДиаблоФат, финальный босс; его смерть завершает игру."""
     c = Canvas(56, 52)
     c.fill(22, 42, 12, 8, ".")
     c.at(22, 42, "  ?      ?  \n\n     @      \n\n  K  J  J   \n\n  P  N  N   \n  U     O   ")
@@ -312,14 +312,11 @@ def fat_throne():
                "        h         O           h         \n\n\n\n"
                "   c        J          J            c   \n\n\n"
                "  N                                  N  ")
-    c.fill(26, 5, 4, 3, "L")                          # стена за троном
-    c.fill(24, 1, 8, 4, ".")
-    c.at(24, 1, "  EEEE  \n  EEEE  \n        \n ?    ? ")
     return str(c)
 
 
 def pid1():
-    """MAP12: PID 1 — арена СИСТЕМДа. Мелви держит связь у входа."""
+    """MAP11: PID 1 — арена СИСТЕМДа. После его смерти опускается стена (тег 666)."""
     c = Canvas(64, 64)
     c.fill(6, 6, 52, 46, ":")
     # срезанные углы — восьмиугольник
@@ -329,7 +326,10 @@ def pid1():
     for x, y in ((18, 18), (42, 18), (18, 38), (42, 38)):
         c.fill(x, y, 3, 3, "#")
     c.fill(28, 12, 8, 6, "=")
-    c.fill(28, 18, 8, 1, "1"); c.fill(28, 19, 8, 1, "2")
+    c.fill(28, 18, 8, 1, "2"); c.fill(28, 19, 8, 1, "1")
+    c.fill(30, 4, 4, 2, "L")
+    c.fill(28, 1, 8, 3, ".")
+    c.at(28, 1, " ?    ? \n  EEEE  \n  EEEE  ")
     c.at(31, 30, "Z")
     c.at(6, 6, "\n\n\n\n\n\n\n                  N              N             \n\n\n\n\n\n"
                "         a                              a      \n\n\n\n\n\n\n"
@@ -344,7 +344,7 @@ def pid1():
 
 
 def pens():
-    """MAP13: Пенс — секретный лабиринт в духе Wolfenstein, Момер и его отряд."""
+    """MAP13: резиденция Паши Дурова — охрана во главе с Момером, кабинет с жёстким диском."""
     c = Canvas(48, 40)
     cells = [(2, 2), (14, 2), (26, 2), (38, 2), (2, 14), (14, 14), (26, 14), (38, 14), (2, 26), (14, 26), (26, 26), (38, 26)]
     for i, (x, y) in enumerate(cells):
@@ -363,6 +363,8 @@ def pens():
             "  w  w  \n\n w    w \n\n   t    \n\n  w  F  \n        "]
     for i, (x, y) in enumerate(cells):
         c.at(x, y, fill[i % 2])
+    c.fill(2, 26, 8, 8, ".")
+    c.fill(38, 26, 8, 8, ".")
     c.at(2, 26, "        \n   @    \n        \n f   s  \n        \n  u     \n   T  ' \n        ")
     c.at(38, 26, "  w  w  \n\n  EEEE  \n  EEEE  \n\n w    w \n\n  ?  ?  ")
     c.at(2, 2, " O  w   \n\n  k     \n")
@@ -505,15 +507,15 @@ dict(name="Ньюкал", angle=0, theme=CORE, allow_unreached=False,
      sectors={"~": dict(floor=-16, ceil=160, ff="NUKAGE1", cf="CEIL5_1", light=176, wall="SILVER3", special=7)},
      map=newcal()),
 # ------------------------------------------------------------------ MAP11
-dict(name="Трон толстяка", angle=90, theme=HELL, boss_open=True,
-     sectors={str(n): dict(wall="SKIN2", ff="FLOOR6_1", cf="F_SKY1", light=200) for n in range(1, 4)},
-     map=fat_throne()),
-# ------------------------------------------------------------------ MAP12
-dict(name="PID 1", angle=90, theme=CORE, boss_exit=True,
+dict(name="PID 1", angle=90, theme=CORE, boss_open=True,
      sectors={"1": dict(wall="METAL2", ff="FLAT22", cf="F_SKY1", light=200),
               "2": dict(wall="METAL2", ff="FLAT22", cf="F_SKY1", light=200),
               "=": dict(floor=48, ceil=256, ff="FLAT22", cf="F_SKY1", light=224, wall="SILVER3")},
      map=pid1()),
+# ------------------------------------------------------------------ MAP12
+dict(name="Трон толстяка", angle=90, theme=HELL, boss_exit=True,
+     sectors={str(n): dict(wall="SKIN2", ff="FLOOR6_1", cf="F_SKY1", light=200) for n in range(1, 4)},
+     map=fat_throne()),
 # ------------------------------------------------------------------ MAP13
-dict(name="Пенс", angle=90, theme=WOLF, map=pens()),
+dict(name="Резиденция Дурова", angle=90, theme=WOLF, map=pens()),
 ]

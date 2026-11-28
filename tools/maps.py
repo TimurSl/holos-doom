@@ -32,29 +32,30 @@ from collections import deque
 sys.path.insert(0, os.path.dirname(__file__))
 from wad import Wad
 
-CELL = 64
+CELL = 128    # клетка схемы: как в Wolfenstein, высота стены равна ширине клетки
+SUB = 8       # клетка делится на 8x8 частей — для тонких дверей в проёмах
 
 BASE = {
-    ".": dict(floor=0, ceil=128, ff="FLOOR4_8", cf="CEIL3_5", light=176, wall="STARTAN3"),
-    ",": dict(floor=0, ceil=104, ff="FLOOR0_1", cf="CEIL5_1", light=120, wall="BROWN1"),
-    ":": dict(floor=0, ceil=256, ff="RROCK19", cf="F_SKY1", light=208, wall="ROCK2"),
-    "~": dict(floor=-16, ceil=128, ff="NUKAGE1", cf="CEIL3_5", light=192, wall="BROWNGRN", special=5),
-    "^": dict(floor=-16, ceil=160, ff="LAVA1", cf="FLOOR6_1", light=224, wall="ROCK4", special=16),
-    "_": dict(floor=-32, ceil=128, ff="FLOOR0_1", cf="CEIL3_5", light=144, wall="SUPPORT3"),
-    "=": dict(floor=48, ceil=160, ff="FLOOR7_1", cf="CEIL3_5", light=176, wall="METAL"),
-    "D": dict(door=1, face="DOOR3", track="DOORTRAK"),
-    "B": dict(door=26, face="DOORBLU", track="DOORTRAK", key="b"),
-    "Y": dict(door=27, face="DOORYEL", track="DOORTRAK", key="y"),
-    "R": dict(door=28, face="DOORRED", track="DOORTRAK", key="r"),
-    "E": dict(floor=0, ceil=128, ff="GATE3", cf="TLITE6_5", light=255, wall="EXITDOOR", exit=52),
-    "S": dict(floor=0, ceil=128, ff="GATE1", cf="TLITE6_5", light=255, wall="EXITDOOR", exit=124),
-    "$": dict(floor=0, ceil=128, ff="FLOOR4_8", cf="CEIL3_5", light=200, wall="STARTAN3", special=9),
-    "W": dict(floor=40, ceil=96, ff="FLAT5_4", cf="FLAT5_4", light=176, wall="METAL"),
-    "%": dict(floor=0, ceil=128, ff="FLOOR4_8", cf="CEIL3_5", light=176, wall="STARTAN3", special=1),
-    "L": dict(floor=128, ceil=256, ff="FLAT5_4", cf="F_SKY1", light=192, wall="SUPPORT3", tag=666),
+    ".": dict(floor=0, ceil=128, ff="WFLR", cf="WCEIL", light=255, wall="WGRAY"),
+    ",": dict(floor=0, ceil=128, ff="WFLRB", cf="WCEIL", light=255, wall="WWOOD"),
+    ":": dict(floor=0, ceil=256, ff="WFLR", cf="F_SKY1", light=255, wall="WGRAY"),
+    "~": dict(floor=-16, ceil=128, ff="WSLIME", cf="WCEIL", light=255, wall="WSTEEL", special=5),
+    "^": dict(floor=-16, ceil=160, ff="WLAVA", cf="WCEIL", light=255, wall="WBLOOD", special=16),
+    "_": dict(floor=-32, ceil=128, ff="WFLR", cf="WCEIL", light=255, wall="WGRAY"),
+    "=": dict(floor=48, ceil=176, ff="WSTEELF", cf="WCEIL", light=255, wall="WSTEEL"),
+    "D": dict(door=1, face="WDOOR", track="WJAMB"),
+    "B": dict(door=26, face="WDOORB", track="WJAMB", key="b"),
+    "Y": dict(door=27, face="WDOORY", track="WJAMB", key="y"),
+    "R": dict(door=28, face="WDOORR", track="WJAMB", key="r"),
+    "E": dict(floor=0, ceil=128, ff="WEXITF", cf="WCEIL", light=255, wall="WELEV", exit=52),
+    "S": dict(floor=0, ceil=128, ff="WEXITF", cf="WCEIL", light=255, wall="WELEV", exit=124),
+    "$": dict(floor=0, ceil=128, ff="WFLR", cf="WCEIL", light=255, wall="WGRAY", special=9),
+    "W": dict(floor=40, ceil=96, ff="WSTEELF", cf="WSTEELF", light=255, wall="WSTEEL"),
+    "%": dict(floor=0, ceil=128, ff="WFLR", cf="WCEIL", light=255, wall="WRACK", special=1),
+    "L": dict(floor=128, ceil=256, ff="WSTEELF", cf="F_SKY1", light=255, wall="WSTEEL", tag=666),
 }
 for n in range(10):
-    BASE[str(n)] = dict(floor=16 * n, ceil=16 * n + 128, ff="FLOOR5_1", cf="CEIL3_5", light=176, wall="STARTAN3", stair=True)
+    BASE[str(n)] = dict(floor=16 * n, ceil=16 * n + 128, ff="WFLR", cf="WCEIL", light=255, wall="WGRAY", stair=True)
 
 THINGS = {
     "@": 1,
@@ -71,6 +72,27 @@ MONSTERS = set("zgcidplhnovmaeqXZw")
 KEYS = {"b", "y", "r"}
 
 
+# Старые имена текстур Doom в схемах -> стены и полы в духе Wolfenstein (tools/wolf.py)
+WOLFMAP = {
+    "STARTAN3": "WGRAY", "BROWN96": "WWOOD", "BROWN1": "WWOOD", "BROWNGRN": "WMOSS",
+    "COMPTALL": "WRACK", "COMPSPAN": "WRACK", "CRATE1": "WCRATE", "CRATE2": "WCRATE",
+    "STONE2": "WGRAY", "WOOD1": "WWOOD", "WOOD5": "WWOOD", "ROCK4": "WMOSS", "ROCK2": "WGRAY",
+    "MARBLE1": "WBLUE", "MARBLE2": "WBLUE", "GSTONE1": "WGRAY", "SKIN2": "WRED",
+    "ASHWALL2": "WBLOOD", "METAL2": "WSTEEL", "SILVER3": "WRACK", "SPACEW3": "WSTEEL",
+    "ZZWOLF1": "WBLUE", "ZZWOLF9": "WWOOD", "SUPPORT3": "WSTEEL", "METAL": "WSTEEL",
+    "EXITDOOR": "WELEV", "DOOR3": "WDOOR", "DOORTRAK": "WJAMB", "DOORBLU": "WDOORB",
+    "DOORYEL": "WDOORY", "DOORRED": "WDOORR",
+    "FLOOR4_8": "WFLR", "CEIL3_5": "WCEIL", "FLOOR0_1": "WFLRB", "CEIL5_1": "WCEIL",
+    "RROCK19": "WFLR", "NUKAGE1": "WSLIME", "LAVA1": "WLAVA", "FLOOR6_1": "WREDF",
+    "FLOOR7_1": "WFLR", "FLAT5_4": "WSTEELF", "GATE3": "WEXITF", "GATE1": "WEXITF",
+    "TLITE6_5": "WCEIL", "TLITE6_4": "WFLR", "FLOOR5_1": "WFLR", "CRATOP1": "WWOODF",
+    "CEIL1_1": "WCEIL", "GRASS1": "WGRASS", "GRASS2": "WGRASS", "FWATER1": "WWATER",
+    "RROCK17": "WFLR", "RROCK03": "WREDF", "RROCK05": "WREDF", "RROCK09": "WREDF",
+    "FLAT22": "WSTEELF", "FLOOR1_6": "WFLR", "CEIL4_1": "WCEILB", "FLAT14": "WSTEELF",
+    "FLAT2": "WFLR", "FLAT20": "WSTEELF",
+}
+
+
 def sector_def(level, ch):
     d = dict(BASE.get(ch, {}))
     theme = level.get("theme", {})
@@ -79,6 +101,10 @@ def sector_def(level, ch):
         d[k] = v
     for k, v in level.get("sectors", {}).get(ch, {}).items():
         d[k] = v
+    for k in ("wall", "face", "track", "lower", "ff", "cf"):
+        if k in d:
+            d[k] = WOLFMAP.get(d[k], d[k])
+    d["light"] = 255
     return d
 
 
@@ -141,10 +167,70 @@ def regions(sect, W, H):
 
 
 # --------------------------------------------------------------- геометрия
+def refine(level, sect, W, H):
+    """Клетки -> мелкая сетка SUBxSUB. Дверь — тонкая плита посередине проёма,
+    остальная часть проёма — пол соседних комнат со стенами-косяками."""
+    F = SUB
+    fine = [[None] * (W * F) for _ in range(H * F)]
+    jamb = [[False] * (W * F) for _ in range(H * F)]
+    isdoor = lambda ch: bool(ch) and bool(sector_def(level, ch).get("door"))
+    for y in range(H):
+        for x in range(W):
+            if sect[y][x] and not isdoor(sect[y][x]):
+                for yy in range(y * F, y * F + F):
+                    fine[yy][x * F:x * F + F] = [sect[y][x]] * F
+    seen = set()
+    for y in range(H):
+        for x in range(W):
+            if (x, y) in seen or not isdoor(sect[y][x]):
+                continue
+            ch = sect[y][x]
+            comp, q = [], [(x, y)]
+            seen.add((x, y))
+            while q:
+                cx, cy = q.pop()
+                comp.append((cx, cy))
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = cx + dx, cy + dy
+                    if 0 <= nx < W and 0 <= ny < H and (nx, ny) not in seen and sect[ny][nx] == ch:
+                        seen.add((nx, ny))
+                        q.append((nx, ny))
+            cs = set(comp)
+            def room(nx, ny):
+                if 0 <= nx < W and 0 <= ny < H and sect[ny][nx] and (nx, ny) not in cs and not isdoor(sect[ny][nx]):
+                    return sect[ny][nx]
+                return None
+            horiz = any(room(cx - 1, cy) or room(cx + 1, cy) for cx, cy in comp)
+            lines = {}
+            for cx, cy in comp:
+                lines.setdefault(cy if horiz else cx, []).append(cx if horiz else cy)
+            for k, alongs in lines.items():
+                a0, a1 = min(alongs), max(alongs)
+                if horiz:
+                    lo, hi = room(a0 - 1, k), room(a1 + 1, k)
+                else:
+                    lo, hi = room(k, a0 - 1), room(k, a1 + 1)
+                lo, hi = lo or hi or ".", hi or lo or "."
+                L = (a1 - a0 + 1) * F
+                s0, s1 = L // 2 - 1, L // 2
+                for i in range(L):
+                    c = lo if i < s0 else ch if i <= s1 else hi
+                    for j in range(F):
+                        if horiz:
+                            fx, fy = a0 * F + i, k * F + j
+                        else:
+                            fx, fy = k * F + j, a0 * F + i
+                        fine[fy][fx] = c
+                        jamb[fy][fx] = c != ch
+    return fine, jamb, W * F, H * F
+
+
 def compile_level(level):
-    sect, things, W, H = parse(level)
-    reg, chars = regions(sect, W, H)
+    sect, things, CW, CH = parse(level)
+    fine, jamb, W, H = refine(level, sect, CW, CH)
+    reg, chars = regions(fine, W, H)
     defs = [sector_def(level, c) for c in chars]
+    U = CELL // SUB
 
     # двери: пол и потолок по соседям
     for i, d in enumerate(defs):
@@ -169,35 +255,38 @@ def compile_level(level):
     edges = []
     def cell(x, y):
         return reg[y][x] if 0 <= x < W and 0 <= y < H else -1
+    def jm(x, y, other):
+        # одностороннее ребро клетки проёма -> косяк
+        return other < 0 and 0 <= x < W and 0 <= y < H and jamb[y][x]
     for y in range(H + 1):
         for x in range(W):
             a, b = cell(x, y - 1), cell(x, y)  # сверху и снизу от горизонтали y
             if a == b:
                 continue
-            # точка (x, y) в клетках -> мир (x*CELL, -y*CELL)
+            # точка (x, y) в мелких клетках -> мир (x*U, -y*U)
             if b >= 0 and (a < 0 or front_pref(defs, b, a)):
-                edges.append(((x, y), (x + 1, y), b, a))      # направление +x, справа — низ
+                edges.append(((x, y), (x + 1, y), b, a, jm(x, y, a)))      # +x, справа — низ
             else:
-                edges.append(((x + 1, y), (x, y), a, b))      # -x, справа — верх
+                edges.append(((x + 1, y), (x, y), a, b, jm(x, y - 1, b)))  # -x, справа — верх
     for x in range(W + 1):
         for y in range(H):
             a, b = cell(x - 1, y), cell(x, y)  # слева и справа от вертикали x
             if a == b:
                 continue
             if a >= 0 and (b < 0 or front_pref(defs, a, b)):
-                edges.append(((x, y), (x, y + 1), a, b))      # вниз по экрану (-y мира), справа — левая клетка
+                edges.append(((x, y), (x, y + 1), a, b, jm(x - 1, y, b)))  # справа — левая клетка
             else:
-                edges.append(((x, y + 1), (x, y), b, a))
+                edges.append(((x, y + 1), (x, y), b, a, jm(x, y, a)))
 
     # степень вершин — чтобы не сливать через T-образные стыки
     deg = {}
-    for p1, p2, f, b in edges:
-        deg[p1] = deg.get(p1, 0) + 1
-        deg[p2] = deg.get(p2, 0) + 1
+    for e in edges:
+        deg[e[0]] = deg.get(e[0], 0) + 1
+        deg[e[1]] = deg.get(e[1], 0) + 1
     start, end = {}, {}
     for e in edges:
-        start.setdefault((e[0], e[2], e[3]), []).append(e)
-        end.setdefault((e[1], e[2], e[3]), []).append(e)
+        start.setdefault((e[0], e[2], e[3], e[4]), []).append(e)
+        end.setdefault((e[1], e[2], e[3], e[4]), []).append(e)
 
     def direction(e):
         return (e[1][0] - e[0][0], e[1][1] - e[0][1])
@@ -205,20 +294,20 @@ def compile_level(level):
     def has_prev(e):
         if deg.get(e[0], 0) != 2:
             return False
-        return any(direction(n) == direction(e) for n in end.get((e[0], e[2], e[3]), []))
+        return any(direction(n) == direction(e) for n in end.get((e[0], e[2], e[3], e[4]), []))
 
     lines = []
     for e in edges:
         if has_prev(e):
             continue
-        p1, p2, f, b = e
+        p1, p2, f, b, j = e
         dvec = direction(e)
         while deg.get(p2, 0) == 2:
-            nxt = [n for n in start.get((p2, f, b), []) if direction(n) == dvec]
+            nxt = [n for n in start.get((p2, f, b, j), []) if direction(n) == dvec]
             if not nxt:
                 break
             p2 = nxt[0][1]
-        lines.append((p1, p2, f, b))
+        lines.append((p1, p2, f, b, j))
 
     # вершины
     vidx = {}
@@ -226,7 +315,7 @@ def compile_level(level):
     def v(p):
         if p not in vidx:
             vidx[p] = len(verts)
-            verts.append((p[0] * CELL, -p[1] * CELL))
+            verts.append((p[0] * U, -p[1] * U))
         return vidx[p]
 
     sides = []
@@ -235,14 +324,13 @@ def compile_level(level):
         return len(sides) - 1
 
     linedefs = []
-    for p1, p2, f, b in lines:
+    for p1, p2, f, b, j in lines:
         fd = defs[f]
         flags, special, tag = 0, 0, 0
-        length = (abs(p2[0] - p1[0]) + abs(p2[1] - p1[1])) * CELL
         if b < 0:
-            tex = fd["wall"]
-            if fd.get("door"):
-                flags |= 16  # направляющие двери
+            tex = level.get("jamb", "WJAMB") if j else fd["wall"]
+            if fd.get("door") or j:
+                flags |= 16  # косяки и направляющие двери
             s1 = side("-", "-", tex, f)
             linedefs.append((v(p1), v(p2), flags | 1, 0, 0, s1, 0xFFFF))
             continue
@@ -304,7 +392,7 @@ def compile_level(level):
     }
     stats = dict(lines=len(linedefs), sectors=len(sectors), things=len(tl),
                  monsters=sum(1 for ch, _, _ in things if ch in MONSTERS))
-    return lumps, stats, (sect, things, W, H, level)
+    return lumps, stats, (sect, things, CW, CH, level)
 
 
 def front_pref(defs, a, b):

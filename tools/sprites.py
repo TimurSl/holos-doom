@@ -303,7 +303,8 @@ def xdie_frame(base, k, n, seed):
 # ------------------------------------------------------------- в палитру
 def to_patch(img, pal, outline=True, bottom=0):
     """RGBA -> патч Doom с обводкой; точка опоры — низ по центру."""
-    img = pad(img, 1, 1, 1, 1)
+    from wolf import pixelate
+    img = pixelate(pad(img, 2, 2, 2, 2))   # крупные пиксели, как в Wolfenstein
     idx, mask = pal.quantize(img)
     if outline:
         m = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))

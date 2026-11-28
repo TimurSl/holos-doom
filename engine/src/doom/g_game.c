@@ -1320,13 +1320,14 @@ void G_WorldDone(void)
 
     if (gamemode == commercial) {
         // ХОЛОС: тексты глав после MAP04 и MAP08, перед секретным
-        // уровнем, финал после MAP12
+        // уровнем и после него, финал после MAP12
         switch (gamemap) {
         case 6:
             if (!secretexit) break;
         case 4:
         case 8:
         case 12:
+        case 13:
             F_StartFinale();
             break;
         }

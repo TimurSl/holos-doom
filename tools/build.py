@@ -116,7 +116,7 @@ LOGO_SCALE, LOGO_Y = 5, 4
 
 LEVELS = ["Загрузчик", "Топикосвалка", "Некрокальный склад", "Линуксоидальня",
           "Сервер на X230", "Культ Крутых Клопов", "Война с БББ", "Глобальный бан",
-          "РСЛ против всех", "Ньюкал", "Трон толстяка", "PID 1", "Пенс"]
+          "РСЛ против всех", "Ньюкал", "PID 1", "Трон толстяка", "Резиденция Дурова"]
 
 
 def add_menu(w):
@@ -155,6 +155,19 @@ def relabel(data, labels, rows=(24, 29)):
                         if y0 + r + 1 <= y1 + 1 and (r + 1 >= 5 or body[r + 1][c] != "#"):
                             px[y0 + r + 1][x + c + (1 if c + 1 < cw and row[c + 1] != "#" else 0)] = 5
             x += cw + 1
+    return encode_patch(px, w, h, l, t)
+
+
+def wolf_blue(data):
+    """Серый статус-бар -> синий, как HUD Wolfenstein 3D."""
+    px, w, h, l, t = decode_patch(data)
+    blues = [200, 200, 201, 202, 203, 204, 205, 206, 207, 240, 241, 242, 243, 244, 245, 246]
+    for row in px:
+        for x, v in enumerate(row):
+            if v is not None and 101 <= v <= 111:   # фон; светлые буквы и кант остаются
+                row[x] = blues[min(15, 4 + (v - 101))]
+            elif v is not None and v in (3, 4, 5, 6, 7):
+                row[x] = 247 if False else 0
     return encode_patch(px, w, h, l, t)
 
 
@@ -205,8 +218,8 @@ def credit_screen(wad, pal):
     lines = [
         ("Движок", "gold"), ("Chocolate Doom, порт doom-wasm", "gray"), ("GPL-2.0", "gray"), ("", None),
         ("Графика и звуки", "gold"), ("Freedoom, BSD", "gray"), ("", None),
-        ("Персонажи и музыка", "gold"), ("жители Линуксландии", "gray"), ("", None),
-        ("Связь держит Мелви", "gold"), ("через ККК", "gray"),
+        ("Персонажи и музыка", "gold"), ("жители Линуксляндии", "gray"), ("", None),
+        ("Посвящается", "gold"), ("двум фембойчикам и их тузу", "gray"),
     ]
     y = 40
     for text, color in lines:
@@ -228,8 +241,13 @@ def main():
     w.set("STBAR", relabel(w.get("STBAR"), [(8, 37, "ПАТР"), (51, 93, "ЖИЗНЬ"),
                                                 (108, 140, "ФРАГИ"), (186, 223, "БРОНЯ")]))
     w.set("STARMS", relabel(w.get("STARMS"), [(6, 33, "ОРУЖ")]))
+    for name in ("STBAR", "STARMS"):
+        w.set(name, wolf_blue(w.get(name)))
     w.set("TITLEPIC", title_screen(pal))
     w.set("CREDIT", credit_screen(w, pal))
+    import wolf, samopal
+    wolf.build(w, pal)
+    samopal.build(w, pal)
     try:
         import sprites
         sprites.build(w, pal)

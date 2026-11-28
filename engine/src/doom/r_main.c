@@ -837,19 +837,12 @@ void R_SetupFrame (player_t* player)
 	
     sscount = 0;
 	
-    if (player->fixedcolormap)
-    {
-	fixedcolormap =
-	    colormaps
-	    + player->fixedcolormap*256;
-	
-	walllights = scalelightfixed;
-
-	for (i=0 ; i<MAXLIGHTSCALE ; i++)
-	    scalelightfixed[i] = fixedcolormap;
-    }
-    else
-	fixedcolormap = 0;
+    // ХОЛОС: как в Wolfenstein 3D — ровный свет без затухания с расстоянием.
+    // Особые карты цветов (неуязвимость, визор) по-прежнему работают.
+    fixedcolormap = colormaps + player->fixedcolormap*256;
+    walllights = scalelightfixed;
+    for (i=0 ; i<MAXLIGHTSCALE ; i++)
+	scalelightfixed[i] = fixedcolormap;
 		
     framecount++;
     validcount++;

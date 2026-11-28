@@ -657,8 +657,8 @@ A_FirePistol
 ( player_t*	player,
   pspdef_t*	psp ) 
 {
-    S_StartSound (player->mo, sfx_pistol);
-
+    // ХОЛОС: самопал стреляет снежками дынекса — летящим снарядом
+    // (тот же, что у снегомёта; звук запуска — у самого снаряда).
     P_SetMobjState (player->mo, S_PLAY_ATK2);
     DecreaseAmmo(player, weaponinfo[player->readyweapon].ammo, 1);
 
@@ -666,8 +666,7 @@ A_FirePistol
 		  ps_flash,
 		  weaponinfo[player->readyweapon].flashstate);
 
-    P_BulletSlope (player->mo);
-    P_GunShot (player->mo, !player->refire);
+    P_SpawnPlayerMissile (player->mo, MT_PLASMA);
 }
 
 
