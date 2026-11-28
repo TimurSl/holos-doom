@@ -51,6 +51,9 @@ int			validcount = 1;
 
 
 lighttable_t*		fixedcolormap;
+
+// ХОЛОС: доля текущего тика (0..FRACUNIT) для плавной отрисовки
+fixed_t			holos_frac = FRACUNIT;
 extern lighttable_t**	walllights;
 
 int			centerx;
@@ -828,9 +831,20 @@ void R_SetupFrame (player_t* player)
     viewx = player->mo->x;
     viewy = player->mo->y;
     viewangle = player->mo->angle + viewangleoffset;
+    if (holos_frac < FRACUNIT && player->mo->interp)
+    {
+	mobj_t *mo = player->mo;
+	int32_t dang = (int32_t) (mo->angle - mo->oldangle);
+	viewx = mo->oldx + FixedMul(mo->x - mo->oldx, holos_frac);
+	viewy = mo->oldy + FixedMul(mo->y - mo->oldy, holos_frac);
+	viewangle = mo->oldangle + (angle_t) (((int64_t) dang * holos_frac) >> FRACBITS)
+	          + viewangleoffset;
+    }
     extralight = player->extralight;
 
     viewz = player->viewz;
+    if (holos_frac < FRACUNIT && player->mo->interp)
+	viewz = player->oldviewz + FixedMul(player->viewz - player->oldviewz, holos_frac);
     
     viewsin = finesine[viewangle>>ANGLETOFINESHIFT];
     viewcos = finecosine[viewangle>>ANGLETOFINESHIFT];

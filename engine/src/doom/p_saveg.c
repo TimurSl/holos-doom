@@ -1649,6 +1649,7 @@ void P_UnArchiveThinkers (void)
 	    saveg_read_pad();
 	    mobj = Z_Malloc (sizeof(*mobj), PU_LEVEL, NULL);
             saveg_read_mobj_t(mobj);
+            mobj->interp = 0;   // ХОЛОС: после загрузки — без сглаживания
 
 	    mobj->target = NULL;
             mobj->tracer = NULL;

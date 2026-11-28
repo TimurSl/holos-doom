@@ -24,7 +24,11 @@ for f in $SRC_COMMON; do FILES="$FILES $E/src/$f"; done
 FILES="$FILES $(ls $E/src/doom/*.c) $(ls $E/textscreen/*.c) $E/opl/opl.c $E/opl/opl_queue.c $E/opl/opl_sdl.c $E/opl/opl_timer.c $E/opl/opl3.c $E/pcsound/pcsound.c $E/pcsound/pcsound_sdl.c"
 
 PORTS="-sUSE_SDL=2 -sUSE_SDL_MIXER=2 -sUSE_SDL_NET=2"
-CFLAGS="-O2 -I$E -I$E/src -I$E/src/doom -I$E/textscreen -I$E/opl -I$E/pcsound $PORTS -Wno-everything"
+CFLAGS="-O3 -I$E -I$E/src -I$E/src/doom -I$E/textscreen -I$E/opl -I$E/pcsound $PORTS -Wno-everything"
+
+# самый свежий заголовок: изменился любой .h — пересобрать всё (иначе структуры
+# в разных объектниках расходятся, как было с mobj_t)
+NEWEST_H="$(ls -t $(find "$E/src" "$E/textscreen" "$E/opl" "$E/pcsound" -name '*.h') "$E/config.h" | head -1)"
 
 OBJS=""
 pids=()
@@ -32,7 +36,7 @@ fail=
 for f in $FILES; do
   o="$OUT/$(echo "${f#$E/}" | tr '/' '_').o"
   OBJS="$OBJS $o"
-  if [ ! -f "$o" ] || [ "$f" -nt "$o" ] || [ "$E/src/doom/d_englsh.h" -nt "$o" ]; then
+  if [ ! -f "$o" ] || [ "$f" -nt "$o" ] || [ "$NEWEST_H" -nt "$o" ]; then
     emcc $CFLAGS -c "$f" -o "$o" || { rm -f "$o"; exit 1; } &
     pids+=($!)
     if [ ${#pids[@]} -ge 16 ]; then wait "${pids[0]}" || fail=1; pids=("${pids[@]:1}"); fi
@@ -41,10 +45,10 @@ done
 for p in "${pids[@]}"; do wait "$p" || fail=1; done
 [ -z "${fail:-}" ] || { echo "Ошибка компиляции" >&2; exit 1; }
 
-emcc $OBJS -o "$OUT/holos-doom.js" $PORTS -O2 \
+emcc $OBJS -o "$OUT/holos-doom.js" $PORTS -O3 \
   -sWASM=1 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sSTACK_SIZE=4MB -sFORCE_FILESYSTEM=1 \
   -sEXPORTED_RUNTIME_METHODS=FS,callMain,ccall -sEXIT_RUNTIME=1 \
-  -sERROR_ON_UNDEFINED_SYMBOLS=0 -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 \
+  -sERROR_ON_UNDEFINED_SYMBOLS=0 \
   -sINVOKE_RUN=0 -sENVIRONMENT=web '-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=$UTF8ToString' -lwebsocket.js -lidbfs.js
 
 mkdir -p "$ROOT/docs"

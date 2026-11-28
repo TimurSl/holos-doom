@@ -140,6 +140,25 @@ void P_Ticker (void)
     }
     
 		
+    // ХОЛОС: запомнить положения до тика — отрисовка рисует между ними
+    {
+	thinker_t *th;
+	for (th = thinkercap.next ; th != &thinkercap ; th = th->next)
+	{
+	    if (th->function.acp1 == (actionf_p1) P_MobjThinker)
+	    {
+		mobj_t *mo = (mobj_t *) th;
+		mo->oldx = mo->x;
+		mo->oldy = mo->y;
+		mo->oldz = mo->z;
+		mo->oldangle = mo->angle;
+		mo->interp = 1;
+	    }
+	}
+	for (i=0 ; i<MAXPLAYERS ; i++)
+	    players[i].oldviewz = players[i].viewz;
+    }
+
     for (i=0 ; i<MAXPLAYERS ; i++)
 	if (playeringame[i])
 	    P_PlayerThink (&players[i]);

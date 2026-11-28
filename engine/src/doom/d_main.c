@@ -393,6 +393,18 @@ void D_RunFrame()
 
     TryRunTics(); // will run at least one tic
 
+    // ХОЛОС: плавная отрисовка между тиками (экран 60 Гц, логика 35 Гц)
+    {
+        extern fixed_t holos_frac;
+        if (gamestate == GS_LEVEL && !paused && !menuactive && !demoplayback)
+        {
+            int ms = I_GetTimeMS();
+            holos_frac = (fixed_t) ((((int64_t) ms * TICRATE) % 1000) * FRACUNIT / 1000);
+        }
+        else
+            holos_frac = FRACUNIT;
+    }
+
     S_UpdateSounds(players[consoleplayer].mo); // move positional sounds
 
     // Update display, next frame, with current state if no profiling is on

@@ -276,6 +276,12 @@ typedef struct mobj_s
 
     // Thing being chased/attacked for tracers.
     struct mobj_s*	tracer;	
+
+    // ХОЛОС: положение на прошлом тике — для плавной отрисовки между тиками.
+    // interp = 0: только что появился или телепортировался, без сглаживания.
+    fixed_t		oldx, oldy, oldz;
+    angle_t		oldangle;
+    int			interp;
     
 } mobj_t;
 

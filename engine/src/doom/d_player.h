@@ -158,6 +158,9 @@ typedef struct player_s
     // True if secret level has been done.
     boolean		didsecret;	
 
+    // ХОЛОС: высота взгляда на прошлом тике (плавная отрисовка)
+    fixed_t		oldviewz;
+
 } player_t;
 
 

@@ -387,7 +387,6 @@ void G_BuildTiccmd(ticcmd_t *cmd, int maketic)
         if (!fsce.isFullscreen) {
             printf("doom: 11, entering fullscreen");
             emscripten_request_fullscreen("#canvas", 1);
-            emscripten_sleep(1000);
         }
     }
 
@@ -396,7 +395,8 @@ void G_BuildTiccmd(ticcmd_t *cmd, int maketic)
 
     if (gamekeydown[key_fire] || mousebuttons[mousebfire] || joybuttons[joybfire]) cmd->buttons |= BT_ATTACK;
 
-    if (gamekeydown[key_use] || joybuttons[joybuse] || mousebuttons[mousebuse]) {
+    // ХОЛОС: E тоже открывает двери (на ПК так привычнее), Пробел — как раньше
+    if (gamekeydown[key_use] || gamekeydown['e'] || joybuttons[joybuse] || mousebuttons[mousebuse]) {
         cmd->buttons |= BT_USE;
         // clear double clicks if hit use button
         dclicks = 0;
