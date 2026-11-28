@@ -519,3 +519,9 @@ dict(name="Трон толстяка", angle=90, theme=HELL, boss_exit=True,
 # ------------------------------------------------------------------ MAP13
 dict(name="Резиденция Дурова", angle=90, theme=WOLF, map=pens()),
 ]
+
+# названия уровней берутся из tools/lore.py
+from lore import LEVEL_NAMES
+assert len(LEVEL_NAMES) == len(LEVELS)
+for _level, _name in zip(LEVELS, LEVEL_NAMES):
+    _level["name"] = _name

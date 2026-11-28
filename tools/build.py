@@ -4,7 +4,7 @@
     python3 tools/build.py            # всё
 Freedoom 2 ищется в $FREEDOOM2, затем в /nix/store, затем через `nix build`.
 """
-import glob, os, subprocess, sys
+import glob, os, re, subprocess, sys
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -114,9 +114,7 @@ MENU = {
 
 LOGO_SCALE, LOGO_Y = 5, 4
 
-LEVELS = ["Загрузчик", "Топикосвалка", "Некрокальный склад", "Линуксоидальня",
-          "Сервер на X230", "Культ Крутых Клопов", "Война с БББ", "Глобальный бан",
-          "РСЛ против всех", "Ньюкал", "PID 1", "Трон толстяка", "Резиденция Дурова"]
+from lore import LEVEL_NAMES as LEVELS, CREDITS, START_SCREEN
 
 
 def add_menu(w):
@@ -215,18 +213,24 @@ def credit_screen(wad, pal):
     rgb = pal.rgb[idx] * 0.25
     idx, _ = pal.quantize(Image.fromarray(rgb.astype(np.uint8), "RGB"))
     paste_text(idx, "ХОЛОС: ПАНИКА ЯДРА", 160, 10, "red", 2, center=True)
-    lines = [
-        ("Движок", "gold"), ("Chocolate Doom, порт doom-wasm", "gray"), ("GPL-2.0", "gray"), ("", None),
-        ("Графика и звуки", "gold"), ("Freedoom, BSD", "gray"), ("", None),
-        ("Персонажи и музыка", "gold"), ("жители Линуксляндии", "gray"), ("", None),
-        ("Посвящается", "gold"), ("двум фембойчикам и их тузу", "gray"),
-    ]
+    lines = CREDITS
     y = 40
     for text, color in lines:
         if text:
             paste_text(idx, text, 160, y, color, 1, center=True, shadow=False)
         y += 12
     return raw_picture(idx)
+
+
+def update_start_screen():
+    """Предыстория из tools/lore.py -> стартовый экран docs/index.html."""
+    import html
+    p = os.path.join(ROOT, "docs", "index.html")
+    page = open(p, encoding="utf-8").read()
+    new = re.sub(r"(<!--LORE-->).*?(<!--/LORE-->)",
+                 lambda m: m.group(1) + html.escape(START_SCREEN) + m.group(2), page, flags=re.S)
+    if new != page:
+        open(p, "w", encoding="utf-8").write(new)
 
 
 # ------------------------------------------------------------------ сборка
@@ -258,6 +262,7 @@ def main():
         maps.build(w)
     except ImportError:
         pass
+    update_start_screen()
     w.save(OUT)
     print("готово:", OUT, os.path.getsize(OUT) // 1024, "КБ")
 
