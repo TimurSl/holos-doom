@@ -267,9 +267,10 @@ def main():
         w.set(name, wolf_blue(w.get(name)))
     w.set("TITLEPIC", title_screen(pal))
     w.set("CREDIT", credit_screen(w, pal))
-    import wolf, samopal
+    import wolf, samopal, sounds
     wolf.build(w, pal)
     samopal.build(w, pal)
+    sounds.build(w)
     import sprites
     sprites.build(w, pal)
     chunky_sprites(w, ours=set(sprites.CHARS) | {"PISG", "PISF", "PLSS", "PLSE", "CLIP", "AMMO", "TLP2"})
