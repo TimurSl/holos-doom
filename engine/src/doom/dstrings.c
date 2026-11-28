@@ -34,15 +34,15 @@ const char *doom1_endmsg[] =
 
 const char *doom2_endmsg[] =
 {
-  // QuitDOOM II messages
-  "are you sure you want to\nquit this great game?",
-  "you want to quit?\nthen, thou hast lost an eighth!",
-  "don't go now, there's a \ndimensional shambler waiting\nat the dos prompt!",
-  "get outta here and go back\nto your boring programs.",
-  "if i were your boss, i'd \n deathmatch ya in a minute!",
-  "look, bud. you leave now\nand you forfeit your body count!",
-  "just leave. when you come\nback, i'll be waiting with a bat.",
-  "you're lucky i don't smack\nyou for thinking about leaving.",
+  // ХОЛОС
+  "точно выйти из этой\nвеликолепной игры?",
+  "уходишь? СИСТЕМД\nзапишет это в журнал.",
+  "не уходи: за углом\nещё один юнит-демон!",
+  "иди-иди. мне всё равно,\nу меня Restart=always.",
+  "выход - это просто\nkill -15 самому себе.",
+  "уйдёшь сейчас - и\nкилл-каунт пропадёт!",
+  "возвращайся. я буду ждать\nс открытым тикетом.",
+  "Мелви не одобрит\nтакой выход из чата.",
 };
 
 #if 0
