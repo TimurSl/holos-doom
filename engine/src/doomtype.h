@@ -100,13 +100,23 @@
 
 #include <inttypes.h>
 
-#if defined(__cplusplus) || defined(__bool_true_false_are_defined)
+#if defined(__cplusplus)
 
 // Use builtin bool type with C++.
 
 typedef bool boolean;
 
 #else
+
+// ХОЛОС: заголовки emscripten подключают <stdbool.h> раньше этого файла.
+// Раньше в таких файлах boolean становился bool (1 байт), а в остальных —
+// enum (4 байта): массивы вроде playeringame[] разъезжались в памяти
+// (FRAGS в одиночной игре, «PLAYER 4 LEFT THE GAME»). Теперь boolean
+// везде один и тот же.
+#ifdef __bool_true_false_are_defined
+#undef true
+#undef false
+#endif
 
 typedef enum 
 {

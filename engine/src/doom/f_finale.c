@@ -73,12 +73,11 @@ static textscreen_t textscreens[] =
     { doom,      3, 8,  "MFLR8_4",   E3TEXT},
     { doom,      4, 8,  "MFLR8_3",   E4TEXT},
 
-    { doom2,     1, 6,  "SLIME16",   C1TEXT},
-    { doom2,     1, 11, "RROCK14",   C2TEXT},
-    { doom2,     1, 20, "RROCK07",   C3TEXT},
-    { doom2,     1, 30, "RROCK17",   C4TEXT},
-    { doom2,     1, 15, "RROCK13",   C5TEXT},
-    { doom2,     1, 31, "RROCK19",   C6TEXT},
+    // ХОЛОС: главы после MAP04 и MAP08, вход в секрет из MAP06, финал MAP12
+    { doom2,     1, 4,  "SLIME16",   C1TEXT},
+    { doom2,     1, 8,  "RROCK14",   C2TEXT},
+    { doom2,     1, 12, "RROCK17",   C4TEXT},
+    { doom2,     1, 6,  "RROCK13",   C5TEXT},
 
     { pack_tnt,  1, 6,  "SLIME16",   T1TEXT},
     { pack_tnt,  1, 11, "RROCK14",   T2TEXT},
@@ -185,7 +184,7 @@ void F_Ticker (void)
 				
       if (i < MAXPLAYERS)
       {	
-	if (gamemap == 30)
+	if (gamemap == 12)
 	  F_StartCast ();
 	else
 	  gameaction = ga_worlddone;

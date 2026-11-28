@@ -141,8 +141,13 @@
     if (!isTouch && document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(function () {});
     }
-    Module.callMain(["-iwad", WAD, "-window", "-nogui", "-nomusic", "-config", "/default.cfg",
-      "-width", "640", "-height", "480"]);
+    var args = ["-iwad", WAD, "-window", "-nogui", "-nomusic", "-config", "/default.cfg",
+      "-width", "640", "-height", "480"];
+    // для отладки: ?warp=5&skill=4
+    var q = new URLSearchParams(location.search);
+    if (/^\d+$/.test(q.get("warp") || "")) args.push("-warp", q.get("warp"));
+    if (/^[1-5]$/.test(q.get("skill") || "")) args.push("-skill", q.get("skill"));
+    Module.callMain(args);
     canvas.focus();
   });
 

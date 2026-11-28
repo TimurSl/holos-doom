@@ -375,11 +375,10 @@ void D_RunFrame()
     static boolean wipe;
 
     if (wipe) {
-        do {
-            nowtime = I_GetTime();
-            tics = nowtime - wipestart;
-            I_Sleep(1);
-        } while (tics <= 0);
+        // ХОЛОС: без emscripten_sleep внутри кадра
+        nowtime = I_GetTime();
+        tics = nowtime - wipestart;
+        if (tics <= 0) return;
 
         wipestart = nowtime;
         wipe = !wipe_ScreenWipe(wipe_Melt, 0, 0, SCREENWIDTH, SCREENHEIGHT, tics);
@@ -491,67 +490,21 @@ void D_DoAdvanceDemo(void)
     paused = false;
     gameaction = ga_nothing;
 
-    // The Ultimate Doom executable changed the demo sequence to add
-    // a DEMO4 demo.  Final Doom was based on Ultimate, so also
-    // includes this change; however, the Final Doom IWADs do not
-    // include a DEMO4 lump, so the game bombs out with an error
-    // when it reaches this point in the demo sequence.
+    // ХОЛОС: без демо-записей. Демо Freedoom записаны вчетвером, и после них
+    // в одиночной игре оставались «игроки» (PLAYER 4 LEFT THE GAME, FRAGS).
+    // Заставка чередует титульный экран и титры.
 
-    // However! There is an alternate version of Final Doom that
-    // includes a fixed executable.
+    demosequence = (demosequence + 1) % 2;
 
-    if (gameversion == exe_ultimate || gameversion == exe_final)
-        demosequence = (demosequence + 1) % 7;
-    else
-        demosequence = (demosequence + 1) % 6;
-
-    switch (demosequence) {
-    case 0:
-        if (gamemode == commercial)
-            pagetic = TICRATE * 11;
-        else
-            pagetic = 170;
-        gamestate = GS_DEMOSCREEN;
+    gamestate = GS_DEMOSCREEN;
+    if (demosequence == 0) {
+        pagetic = TICRATE * 12;
         pagename = DEH_String("TITLEPIC");
-        if (gamemode == commercial)
-            S_StartMusic(mus_dm2ttl);
-        else
-            S_StartMusic(mus_intro);
-        break;
-    case 1:
-        G_DeferedPlayDemo(DEH_String("demo1"));
-        break;
-    case 2:
-        pagetic = 200;
-        gamestate = GS_DEMOSCREEN;
+        S_StartMusic(gamemode == commercial ? mus_dm2ttl : mus_intro);
+    }
+    else {
+        pagetic = TICRATE * 8;
         pagename = DEH_String("CREDIT");
-        break;
-    case 3:
-        G_DeferedPlayDemo(DEH_String("demo2"));
-        break;
-    case 4:
-        gamestate = GS_DEMOSCREEN;
-        if (gamemode == commercial) {
-            pagetic = TICRATE * 11;
-            pagename = DEH_String("TITLEPIC");
-            S_StartMusic(mus_dm2ttl);
-        }
-        else {
-            pagetic = 200;
-
-            if (gameversion >= exe_ultimate)
-                pagename = DEH_String("CREDIT");
-            else
-                pagename = DEH_String("HELP2");
-        }
-        break;
-    case 5:
-        G_DeferedPlayDemo(DEH_String("demo3"));
-        break;
-        // THE DEFINITIVE DOOM Special Edition demo
-    case 6:
-        G_DeferedPlayDemo(DEH_String("demo4"));
-        break;
     }
 
     // The Doom 3: BFG Edition version of doom2.wad does not have a

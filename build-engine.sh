@@ -7,6 +7,7 @@ if ! command -v emcc >/dev/null; then
 fi
 export EM_CACHE="${EM_CACHE:-$HOME/.cache/emscripten-holos}"
 mkdir -p "$EM_CACHE"
+"$ROOT/tools/ports.sh" "$EM_CACHE"
 E="$ROOT/engine"
 OUT="$ROOT/build/engine"
 mkdir -p "$OUT"
@@ -27,22 +28,24 @@ CFLAGS="-O2 -I$E -I$E/src -I$E/src/doom -I$E/textscreen -I$E/opl -I$E/pcsound $P
 
 OBJS=""
 pids=()
+fail=
 for f in $FILES; do
   o="$OUT/$(echo "${f#$E/}" | tr '/' '_').o"
   OBJS="$OBJS $o"
   if [ ! -f "$o" ] || [ "$f" -nt "$o" ] || [ "$E/src/doom/d_englsh.h" -nt "$o" ]; then
-    emcc $CFLAGS -c "$f" -o "$o" &
+    emcc $CFLAGS -c "$f" -o "$o" || { rm -f "$o"; exit 1; } &
     pids+=($!)
-    if [ ${#pids[@]} -ge 16 ]; then wait "${pids[0]}"; pids=("${pids[@]:1}"); fi
+    if [ ${#pids[@]} -ge 16 ]; then wait "${pids[0]}" || fail=1; pids=("${pids[@]:1}"); fi
   fi
 done
-for p in "${pids[@]}"; do wait "$p"; done
+for p in "${pids[@]}"; do wait "$p" || fail=1; done
+[ -z "${fail:-}" ] || { echo "Ошибка компиляции" >&2; exit 1; }
 
 emcc $OBJS -o "$OUT/holos-doom.js" $PORTS -O2 \
-  -sWASM=1 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sFORCE_FILESYSTEM=1 \
+  -sWASM=1 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=64MB -sSTACK_SIZE=4MB -sFORCE_FILESYSTEM=1 \
   -sEXPORTED_RUNTIME_METHODS=FS,callMain,ccall -sEXIT_RUNTIME=1 \
   -sERROR_ON_UNDEFINED_SYMBOLS=0 -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 \
-  -sINVOKE_RUN=0 -sENVIRONMENT=web -sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=$UTF8ToString -lwebsocket.js -lidbfs.js
+  -sINVOKE_RUN=0 -sENVIRONMENT=web '-sDEFAULT_LIBRARY_FUNCS_TO_INCLUDE=$UTF8ToString' -lwebsocket.js -lidbfs.js
 
 mkdir -p "$ROOT/docs"
 cp "$OUT/holos-doom.js" "$OUT/holos-doom.wasm" "$ROOT/docs/"
