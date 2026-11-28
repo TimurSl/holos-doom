@@ -9,7 +9,6 @@ __pycache__/
 /engine/aclocal.m4
 /engine/autotools/
 /engine/configure
-/engine/config.h
 /engine/config.h.in
 /engine/config.hin
 /engine/config.log

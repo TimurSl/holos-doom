@@ -143,7 +143,7 @@ int vga_porch_flash = false;
 // Force software rendering, for systems which lack effective hardware
 // acceleration
 
-int force_software_renderer = false;
+int force_software_renderer = true;
 
 // Time to wait for the screen to settle on startup before starting the
 // game (ms)

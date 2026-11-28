@@ -285,6 +285,11 @@ opl_init_result_t OPL_Detect(void)
     int result1, result2;
     int i;
 
+#ifdef __EMSCRIPTEN__
+    // Программный эмулятор OPL всегда доступен.
+    return OPL_INIT_OPL2;
+#endif
+
     // Reset both timers:
     OPL_WriteRegister(OPL_REG_TIMER_CTRL, 0x60);
 
@@ -479,6 +484,11 @@ void OPL_Delay(uint64_t us)
     {
         return;
     }
+
+#ifdef __EMSCRIPTEN__
+    // В браузере нет потоков: ожидание колбэка зависнет навсегда.
+    return;
+#endif
 
     // Create a callback that will signal this thread after the
     // specified time.
