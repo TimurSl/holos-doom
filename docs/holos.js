@@ -1,0 +1,152 @@
+// ХОЛОС: запуск движка, музыка и сенсорное управление.
+(function () {
+  "use strict";
+
+  var WAD = "holos.wad";
+  var statusEl = document.getElementById("status");
+  var canvas = document.getElementById("canvas");
+  var started = false;
+
+  // ---------- музыка: движок вызывает эти функции (см. engine/src/doom/s_sound.c)
+  var TRACKS = ["dm2ttl", "dm2int", "read_m", "evil", "runnin", "stalks", "countd", "betwee",
+    "doom", "the_da", "shawn", "ddtblu", "in_cit", "dead", "stlks2", "theda2", "doom2"];
+  var audio = new Audio();
+  audio.preload = "auto";
+  var musicVolume = 0.6, current = "";
+  window.holosMusic = function (name, loop) {
+    name = (name || "").toLowerCase();
+    if (name === current) return;
+    current = name;
+    audio.pause();
+    if (!name || TRACKS.indexOf(name) < 0) return;
+    audio.src = "music/" + name + ".mp3";
+    audio.loop = !!loop;
+    audio.volume = musicVolume;
+    audio.play().catch(function () {});
+  };
+  window.holosMusicVolume = function (v) { // 0..127
+    musicVolume = Math.max(0, Math.min(1, v / 127));
+    audio.volume = musicVolume;
+  };
+  window.holosMusicPause = function (p) {
+    if (p) audio.pause(); else if (current) audio.play().catch(function () {});
+  };
+
+  // ---------- синтетические нажатия клавиш для SDL
+  var KEYS = {
+    up: ["ArrowUp", "ArrowUp", 38], down: ["ArrowDown", "ArrowDown", 40],
+    left: ["ArrowLeft", "ArrowLeft", 37], right: ["ArrowRight", "ArrowRight", 39],
+    fire: ["Control", "ControlLeft", 17], use: [" ", "Space", 32], run: ["Shift", "ShiftLeft", 16],
+    esc: ["Escape", "Escape", 27], enter: ["Enter", "Enter", 13], tab: ["Tab", "Tab", 9],
+    y: ["y", "KeyY", 89]
+  };
+  for (var d = 1; d <= 7; d++) KEYS["w" + d] = [String(d), "Digit" + d, 48 + d];
+  var down = {};
+  function key(name, isDown) {
+    if (!!down[name] === isDown) return;
+    down[name] = isDown;
+    var k = KEYS[name];
+    var ev = new KeyboardEvent(isDown ? "keydown" : "keyup", { key: k[0], code: k[1], bubbles: true, cancelable: true });
+    Object.defineProperty(ev, "keyCode", { get: function () { return k[2]; } });
+    Object.defineProperty(ev, "which", { get: function () { return k[2]; } });
+    window.dispatchEvent(ev);
+  }
+  function tap(name) { key(name, true); setTimeout(function () { key(name, false); }, 90); }
+
+  // ---------- сенсорное управление
+  var isTouch = ("ontouchstart" in window) || navigator.maxTouchPoints > 0;
+  if (isTouch) document.body.classList.add("touch");
+
+  function hold(id, name) {
+    var el = document.getElementById(id);
+    el.addEventListener("touchstart", function (e) { e.preventDefault(); el.classList.add("on"); key(name, true); }, { passive: false });
+    var up = function (e) { e.preventDefault(); el.classList.remove("on"); key(name, false); };
+    el.addEventListener("touchend", up, { passive: false });
+    el.addEventListener("touchcancel", up, { passive: false });
+  }
+  function press(id, fn) {
+    var el = document.getElementById(id);
+    el.addEventListener("touchstart", function (e) { e.preventDefault(); el.classList.add("on"); fn(); }, { passive: false });
+    el.addEventListener("touchend", function (e) { e.preventDefault(); el.classList.remove("on"); }, { passive: false });
+  }
+  hold("b-fire", "fire");
+  hold("b-use", "use");
+  press("b-menu", function () { tap("esc"); });
+  press("b-enter", function () { tap("enter"); });
+  press("b-yes", function () { tap("y"); });
+  press("b-map", function () { tap("tab"); });
+  var runOn = false;
+  press("b-run", function () {
+    runOn = !runOn;
+    key("run", runOn);
+    document.getElementById("b-run").style.borderColor = runOn ? "#f33" : "";
+  });
+  var weapon = 2;
+  press("b-weap", function () { weapon = weapon % 7 + 1; tap("w" + weapon); });
+
+  // джойстик: вверх/вниз — ход, влево/вправо — поворот
+  var stick = document.getElementById("stick"), knob = document.getElementById("knob"), stickId = null;
+  function stickMove(t) {
+    var r = stick.getBoundingClientRect();
+    var dx = (t.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    var dy = (t.clientY - (r.top + r.height / 2)) / (r.height / 2);
+    var len = Math.hypot(dx, dy);
+    if (len > 1) { dx /= len; dy /= len; }
+    knob.style.transform = "translate(" + dx * 60 + "%," + dy * 60 + "%)";
+    var dz = 0.3;
+    key("up", dy < -dz); key("down", dy > dz);
+    key("left", dx < -dz); key("right", dx > dz);
+  }
+  function stickEnd() {
+    stickId = null;
+    knob.style.transform = "";
+    key("up", false); key("down", false); key("left", false); key("right", false);
+  }
+  stick.addEventListener("touchstart", function (e) {
+    e.preventDefault();
+    var t = e.changedTouches[0]; stickId = t.identifier; stickMove(t);
+  }, { passive: false });
+  stick.addEventListener("touchmove", function (e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === stickId) stickMove(e.changedTouches[i]);
+  }, { passive: false });
+  stick.addEventListener("touchend", function (e) { e.preventDefault(); stickEnd(); }, { passive: false });
+  stick.addEventListener("touchcancel", function (e) { e.preventDefault(); stickEnd(); }, { passive: false });
+
+  // ---------- движок
+  var ready = false;
+  window.Module = {
+    noInitialRun: true,
+    canvas: canvas,
+    print: function (t) { console.log(t); },
+    printErr: function (t) { console.warn(t); },
+    preRun: [function () {
+      Module.FS.createPreloadedFile("/", WAD, WAD, true, false);
+      Module.FS.writeFile("/default.cfg",
+        "snd_musicdevice 0\nscreenblocks 10\nshow_messages 1\nusegamma 1\n");
+    }],
+    setStatus: function (t) { if (t) statusEl.textContent = t.replace("Downloading data...", "Загрузка данных…"); },
+    onRuntimeInitialized: function () {
+      ready = true;
+      statusEl.textContent = "Готово. Нажмите «ИГРАТЬ».";
+    }
+  };
+
+  document.getElementById("play").addEventListener("click", function () {
+    if (!ready || started) return;
+    started = true;
+    // разблокировка звука на мобильных: первый play() — внутри жеста
+    audio.src = "music/dm2ttl.mp3"; audio.play().catch(function () {}); audio.pause();
+    document.getElementById("start").style.display = "none";
+    if (!isTouch && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(function () {});
+    }
+    Module.callMain(["-iwad", WAD, "-window", "-nogui", "-nomusic", "-config", "/default.cfg",
+      "-width", "640", "-height", "480"]);
+    canvas.focus();
+  });
+
+  var s = document.createElement("script");
+  s.src = "holos-doom.js";
+  document.body.appendChild(s);
+})();

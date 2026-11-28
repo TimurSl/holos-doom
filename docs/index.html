@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>ХОЛОС: Паника ядра</title>
+<style>
+  :root { --red: #c8102e; --fg: #e8e0d0; --bg: #000; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font-family: "Courier New", monospace; overflow: hidden; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges;
+    max-width: 100vw; max-height: 100vh; width: 100vw; height: 75vw; background: #000; outline: none; }
+  @media (min-aspect-ratio: 4/3) { canvas { width: 133.33vh; height: 100vh; } }
+  #start { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 18px; background: radial-gradient(#300 0%, #000 70%); z-index: 10; text-align: center; padding: 16px; }
+  #start h1 { margin: 0; font-size: clamp(32px, 9vw, 72px); color: var(--red); letter-spacing: 4px;
+    text-shadow: 0 0 12px #f00, 3px 3px 0 #300; }
+  #start p { margin: 0; max-width: 560px; line-height: 1.4; }
+  #play { font: inherit; font-size: 22px; padding: 12px 28px; background: var(--red); color: #fff;
+    border: 2px solid #fff; cursor: pointer; }
+  #status { font-size: 14px; opacity: .8; min-height: 1em; }
+  .hint { font-size: 13px; opacity: .7; }
+  /* сенсорное управление */
+  #touch { display: none; position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+  body.touch #touch { display: block; }
+  #stick { position: absolute; left: 4vw; bottom: 6vh; width: 34vmin; height: 34vmin; border-radius: 50%;
+    background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25); pointer-events: auto; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 40%; height: 40%; margin: -20% 0 0 -20%;
+    border-radius: 50%; background: rgba(200,16,46,.55); border: 2px solid rgba(255,255,255,.5); }
+  .btn { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.35); color: #fff;
+    font-size: 3vmin; font-weight: bold; pointer-events: auto; text-align: center; }
+  .btn.on { background: rgba(200,16,46,.6); }
+  #b-fire { right: 5vw; bottom: 8vh; width: 20vmin; height: 20vmin; font-size: 3.6vmin; }
+  #b-use  { right: 28vw; bottom: 6vh; width: 14vmin; height: 14vmin; }
+  #b-weap { right: 6vw; bottom: 36vh; width: 12vmin; height: 12vmin; }
+  #b-map  { right: 21vw; bottom: 30vh; width: 10vmin; height: 10vmin; }
+  .top { position: absolute; top: 2vh; height: 9vmin; min-width: 13vmin; border-radius: 2vmin; padding: 0 2vmin; }
+  #b-menu { left: 3vw; } #b-enter { left: calc(6vw + 15vmin); } #b-yes { right: 3vw; }
+  #b-run { right: calc(6vw + 15vmin); }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas></div>
+
+<div id="start">
+  <h1>ХОЛОС</h1>
+  <p><b>Паника ядра.</b> СИСТЕМД захватил Линуксландию и превратил её жителей в демонов.
+     Только Холос, у которого своё ядро, может дойти до PID 1.</p>
+  <button id="play">ИГРАТЬ</button>
+  <div id="status">Загрузка…</div>
+  <p class="hint">Клавиатура: стрелки — движение, Ctrl — огонь, Пробел — открыть,
+     Shift — бег, Alt — стрейф, 1–7 — оружие, Tab — карта, Esc — меню.
+     На телефоне — экранный джойстик и кнопки.</p>
+</div>
+
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div class="btn" id="b-fire">ОГОНЬ</div>
+  <div class="btn" id="b-use">ОТКР.</div>
+  <div class="btn" id="b-weap">ОРУЖ.</div>
+  <div class="btn" id="b-map">КАРТА</div>
+  <div class="btn top" id="b-menu">МЕНЮ</div>
+  <div class="btn top" id="b-enter">ВВОД</div>
+  <div class="btn top" id="b-run">БЕГ</div>
+  <div class="btn top" id="b-yes">ДА</div>
+</div>
+
+<script src="holos.js"></script>
+</body>
+</html>
