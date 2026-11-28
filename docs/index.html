@@ -26,34 +26,33 @@
   /* сенсорное управление */
   #touch { display: none; position: fixed; inset: 0; z-index: 5; pointer-events: none; }
   body.touch #touch { display: block; }
-  #stick { position: absolute; left: 4vw; bottom: 6vh; width: 34vmin; height: 34vmin; border-radius: 50%;
-    background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.25); pointer-events: auto; }
+  #zone { position: absolute; inset: 0; pointer-events: auto; }
+  #stick { display: none; position: absolute; width: 28vmin; height: 28vmin; margin: -14vmin 0 0 -14vmin;
+    border-radius: 50%; background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.25); pointer-events: none; }
   #knob { position: absolute; left: 50%; top: 50%; width: 40%; height: 40%; margin: -20% 0 0 -20%;
     border-radius: 50%; background: rgba(200,16,46,.55); border: 2px solid rgba(255,255,255,.5); }
   .btn { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%;
     background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.35); color: #fff;
     font-size: 3vmin; font-weight: bold; pointer-events: auto; text-align: center; }
   .btn.on { background: rgba(200,16,46,.6); }
-  .top { position: absolute; top: 2vh; height: 9vmin; min-width: 13vmin; border-radius: 2vmin; padding: 0 2vmin; }
-  #b-menu { left: 3vw; } #b-enter { left: calc(6vw + 15vmin); } #b-yes { right: 3vw; }
-  #b-run { right: calc(6vw + 15vmin); }
-  /* портрет: экран прижат к верху, управление — в свободной части снизу */
+  .btn.lit { border-color: #f33; }
+  .top { top: 2vh; height: 9vmin; min-width: 13vmin; border-radius: 2vmin; padding: 0 2vmin; }
+  #b-menu { left: 3vw; } #b-enter { left: calc(5vw + 15vmin); }
+  #b-yes { right: 3vw; } #b-map { right: calc(5vw + 15vmin); } #b-run { right: calc(7vw + 30vmin); }
+  #b-fire { right: 4vw; bottom: 20vh; width: 24vmin; height: 24vmin; font-size: 3.8vmin; }
+  #b-use  { right: calc(6vw + 24vmin); bottom: 14vh; width: 15vmin; height: 15vmin; }
+  #b-weap { right: 6vw; bottom: calc(22vh + 26vmin); width: 13vmin; height: 13vmin; }
+  #hint-touch { display: none; position: absolute; left: 50%; top: 18vh; transform: translateX(-50%);
+    width: min(90vw, 520px); padding: 10px 14px; background: rgba(0,0,0,.75); border: 1px solid #c8102e;
+    font-size: 14px; line-height: 1.4; text-align: center; transition: opacity 1s; pointer-events: none; }
+  /* портрет: экран игры сверху, верхние кнопки под ним */
   @media (orientation: portrait) {
     body.touch #wrap { align-items: flex-start; }
     .top { top: calc(75vw + 2vh); }
-    #stick { left: 4vw; bottom: 6vh; }
-    #b-fire { right: 5vw; bottom: 7vh; width: 22vmin; height: 22vmin; font-size: 3.6vmin; }
-    #b-use  { right: calc(8vw + 22vmin); bottom: 5vh; width: 15vmin; height: 15vmin; }
-    #b-weap { right: 6vw; bottom: calc(9vh + 24vmin); width: 13vmin; height: 13vmin; }
-    #b-map  { right: calc(9vw + 22vmin); bottom: calc(7vh + 18vmin); width: 11vmin; height: 11vmin; }
-  }
-  /* альбом: кнопки у краёв и выше статус-бара (нижние 16% экрана игры) */
-  @media (orientation: landscape) {
-    #stick { left: 2vw; bottom: 18vh; width: 40vmin; height: 40vmin; }
-    #b-fire { right: 2vw; bottom: 18vh; width: 22vmin; height: 22vmin; font-size: 3.6vmin; }
-    #b-use  { right: calc(4vw + 22vmin); bottom: 18vh; width: 15vmin; height: 15vmin; }
-    #b-weap { right: 3vw; bottom: calc(20vh + 24vmin); width: 13vmin; height: 13vmin; }
-    #b-map  { right: calc(5vw + 22vmin); bottom: calc(20vh + 17vmin); width: 11vmin; height: 11vmin; }
+    #b-fire { bottom: 8vh; }
+    #b-use { bottom: 5vh; }
+    #b-weap { bottom: calc(10vh + 26vmin); }
+    #hint-touch { top: calc(75vw + 14vh); }
   }
   #crash { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.92); color: #fff;
     padding: 16px; overflow: auto; font-size: 14px; }
@@ -74,21 +73,23 @@
   <div id="status">Загрузка…</div>
   <p class="hint">Клавиатура: стрелки — движение, Ctrl — огонь, Пробел — открыть,
      Shift — бег, Alt — стрейф, 1–7 — оружие, Tab — карта, Esc — меню.
-     На телефоне — экранный джойстик и кнопки.</p>
+     На телефоне: левый палец — ходить, правый — свайпом поворачивать, тап — открыть.</p>
 </div>
 
 <div id="touch">
+  <div id="zone"></div>
   <div id="stick"><div id="knob"></div></div>
   <div class="btn" id="b-fire">ОГОНЬ</div>
   <div class="btn" id="b-use">ОТКР.</div>
   <div class="btn" id="b-weap">ОРУЖ.</div>
-  <div class="btn" id="b-map">КАРТА</div>
   <div class="btn top" id="b-menu">МЕНЮ</div>
   <div class="btn top" id="b-enter">ВВОД</div>
-  <div class="btn top" id="b-run">БЕГ</div>
   <div class="btn top" id="b-yes">ДА</div>
+  <div class="btn top" id="b-map">КАРТА</div>
+  <div class="btn top" id="b-run">БЕГ</div>
+  <div id="hint-touch">Левый палец — ходить и шагать вбок.<br>Правый — свайп поворачивает, тап открывает двери.<br>ОГОНЬ можно вести пальцем — прицеливаться.</div>
 </div>
 
-<script src="holos.js?v=bf1bd25078-27aae7"></script>
+<script src="holos.js?v=e89214f298-f6745a"></script>
 </body>
 </html>

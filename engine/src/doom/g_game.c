@@ -16,6 +16,7 @@
 //
 
 #include <emscripten/websocket.h>
+#include <emscripten/emscripten.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -182,6 +183,15 @@ static boolean *mousebuttons = &mousearray[1]; // allow [-1]
 
 // mouse values are used once
 int mousex;
+
+// ХОЛОС: накопленный поворот от сенсорного экрана, в единицах angleturn
+// (65536 — полный оборот). JS вызывает Module._holos_look(dx) при свайпе.
+static int holos_look_dx;
+
+EMSCRIPTEN_KEEPALIVE void holos_look(int dx)
+{
+    holos_look_dx += dx;
+}
 int mousey;
 
 static int dclicktime;
@@ -480,6 +490,12 @@ void G_BuildTiccmd(ticcmd_t *cmd, int maketic)
     }
 
     mousex = mousey = 0;
+
+    // ХОЛОС: поворот свайпом на телефоне (holos_look из holos.js)
+    if (holos_look_dx > 12000) holos_look_dx = 12000;
+    if (holos_look_dx < -12000) holos_look_dx = -12000;
+    cmd->angleturn -= holos_look_dx;
+    holos_look_dx = 0;
 
     if (forward > MAXPLMOVE)
         forward = MAXPLMOVE;

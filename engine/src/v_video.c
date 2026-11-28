@@ -164,7 +164,8 @@ void V_DrawPatch(int x, int y, patch_t *patch)
      || y < 0
      || y + SHORT(patch->height) > SCREENHEIGHT)
     {
-        I_Error("Bad V_DrawPatch");
+        // ХОЛОС: картинка за краем экрана — просто не рисуем, а не роняем игру
+        return;
     }
 #endif
 
@@ -228,7 +229,8 @@ void V_DrawPatchFlipped(int x, int y, patch_t *patch)
      || y < 0
      || y + SHORT(patch->height) > SCREENHEIGHT)
     {
-        I_Error("Bad V_DrawPatchFlipped");
+        // ХОЛОС: картинка за краем экрана — просто не рисуем, а не роняем игру
+        return;
     }
 #endif
 
@@ -294,7 +296,7 @@ void V_DrawTLPatch(int x, int y, patch_t * patch)
      || y < 0
      || y + SHORT(patch->height) > SCREENHEIGHT)
     {
-        I_Error("Bad V_DrawTLPatch");
+        return; // ХОЛОС: за краем — не рисуем
     }
 
     col = 0;
@@ -395,7 +397,7 @@ void V_DrawAltTLPatch(int x, int y, patch_t * patch)
      || y < 0
      || y + SHORT(patch->height) > SCREENHEIGHT)
     {
-        I_Error("Bad V_DrawAltTLPatch");
+        return; // ХОЛОС: за краем — не рисуем
     }
 
     col = 0;
@@ -447,7 +449,7 @@ void V_DrawShadowedPatch(int x, int y, patch_t *patch)
      || y < 0
      || y + SHORT(patch->height) > SCREENHEIGHT)
     {
-        I_Error("Bad V_DrawShadowedPatch");
+        return; // ХОЛОС: за краем — не рисуем
     }
 
     col = 0;

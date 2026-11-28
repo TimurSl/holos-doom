@@ -112,11 +112,13 @@ def mask(ch):
 SMALL_ROWS = [184, 180, 178, 179, 184]
 
 def small_glyph(ch):
-    """Глиф в стиле STCFN Freedoom: высота 7 (+1 сверху для Ё/Й)."""
+    """Глиф в стиле STCFN Freedoom: высота 7. Точки Ё и кратка Й рисуются
+    в верхней строке обводки — глиф не выходит выше строки (иначе сообщение
+    в первой строке экрана рисовалось с y = -1 и движок падал)."""
     body, accent = mask(ch)
     w = len(body[0])
-    top = 1 if accent else 0
-    H, W = 7 + top, w + 2
+    top = 0
+    H, W = 7, w + 2
     px = [[None] * W for _ in range(H)]
     solid = set()
     for r, row in enumerate(body):
@@ -143,7 +145,7 @@ def small_glyph(ch):
                 px[y][x] = 45
             elif diag:
                 px[y][x] = 47
-    return encode_patch(px, W, H, 0, top)
+    return encode_patch(px, W, H, 0, 0)
 
 
 # ------------------------------------------------------------- крупный шрифт
